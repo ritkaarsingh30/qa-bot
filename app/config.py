@@ -17,9 +17,10 @@ MAX_CHUNK_TOKENS = 800  # rough estimate (chars / 4). Lower to ~200 if you switc
 # --- Stage 2: index and retrieval ---
 CHROMA_DIR = ROOT / "chroma_db"
 COLLECTION_NAME = "langgraph_docs"
-EMBEDDING_MODEL = "gemini-embedding-2"
+EMBEDDING_MODEL = "gemini-embedding-001"
 TOP_K = 4  # chunks retrieved per question
-
+EMBEDDING_DIM = 768
+EMBED_BATCH_SIZE = 50
 # --- Graph and eval ---
 SQLITE_PATH = ROOT / "checkpoints.db"
 LLM_MODEL = "gemini-3.8-flash"
