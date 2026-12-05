@@ -1,10 +1,10 @@
 """Single responsibility: construct the chat LLM clients. The only file that knows which providers are used."""
-
+from langchain_google_genai import ChatGoogleGenerativeAI
+from app import config
 
 def get_llm():
     """Return the main chat model (Gemini Flash) used by the graph nodes."""
-    # TODO: build the Gemini chat model from config
-    pass
+    return ChatGoogleGenerativeAI(model=config.LLM_MODEL)
 
 
 def get_judge_llm():
