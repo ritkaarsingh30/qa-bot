@@ -6,23 +6,45 @@ from app import config, vectorstore, llm
 
 def classify(state: State) -> dict:
     """Decide whether the latest user message is a docs question or off-topic."""
-    # TODO: LLM call with a strict prompt; return {"route": "docs" | "other"}
-    pass
+    current_msg = state["messages"][-1].content
+    ask = llm.get_llm().invoke(
+        "This bot answers questions about the LangGraph docs. Classify the user's message.\n"
+        "docs: a question about LangGraph (for example state, nodes, edges, memory, persistence).\n"
+        "other: a greeting, small talk, or an unrelated topic.\n"
+        "Reply with only that one word: docs or other.\n"
+        f"Message: {current_msg}"
+    )
+    reply = ask.text.strip().lower()
+    final_route = "other" if "other" in reply else "docs"
+    return {'route' : final_route}
 
 
 def route_after_classify(state: State) -> str:
     """Conditional-edge function: return the name of the next node based on state['route']."""
-    # TODO: return "rewrite" or "direct_reply"
-    pass
+    curr = state["route"]
+    if curr == "docs":
+        return 'rewrite'
+    else:
+        return 'direct_reply'
 
 
 def rewrite(state: State) -> dict:
     """Turn the latest message plus history into a standalone search query."""
-    q = state['messages'] + state['rewritten_query']
-    return {"rewritten_query" : q}
-    # TODO: LLM call using recent messages; return {"rewritten_query": ...}
-    pass
+    current_msg = state["messages"][-1].content
+    all_msg = [m.content for m in state["messages"][0:-1]]
+    if len(state["messages"]) == 1:
+        return {"rewritten_query" : current_msg}
 
+    new_query = llm.get_llm().invoke(
+        "Rewrite the latest message as a standalone question about LangGraph.\n"
+        "Use the history to replace words like 'it' or 'that' with what they refer to.\n"
+        "If it already makes sense on its own, keep it as it is.\n"
+        "Do not answer the question. Reply with only the rewritten question.\n"
+        f"History (oldest first): {all_msg}\n"
+        f"Latest message: {current_msg}"
+    )
+    reply = new_query.text.strip()
+    return {"rewritten_query" : reply}
 
 def retrieve(state: State) -> dict:
     """Search Chroma with the rewritten query."""
@@ -38,13 +60,9 @@ def generate(state: State) -> dict:
     ans = llm.get_llm().invoke(f"answer only from the text below say so if it isnt there: {query}")
     
     return {'answer': ans.text, 'messages': [("assistant", ans.text)], 'sources': sources }
-    # TODO: LLM call grounded in retrieved_docs; return answer, sources, and the new assistant message
-    pass
 
 
 def direct_reply(state: State) -> dict:
     """Short reply for off-topic or chit-chat input."""
-    if state['rewritten_query'] == 'hello' or 'hi':
-        return{'answer': "Hello there! How can I help?"}
-    # TODO: return answer and the new assistant message
-    pass
+    reply = "I can only answer questions about the LangGraph docs"
+    return{'answer': reply, 'messages': [("assistant", reply)], 'sources' : []}

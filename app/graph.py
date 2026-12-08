@@ -7,25 +7,24 @@ from app.state import State
 
 def build_graph():
     """Build and compile the graph: classify -> (rewrite -> retrieve -> generate | direct_reply)."""
-    state = StateGraph(State)
+    builder = StateGraph(State)
     
-    state.add_node("classify", classify)
-    state.add_node("rewrite", rewrite)
-    state.add_node("retrieve", retrieve)
-    state.add_node("direct_reply", direct_reply)
-    state.add_node("generate", generate)
+    builder.add_node("classify", classify)
+    builder.add_node("rewrite", rewrite)
+    builder.add_node("retrieve", retrieve)
+    builder.add_node("direct_reply", direct_reply)
+    builder.add_node("generate", generate)
     
-    state.add_edge(START, 'classify')
-    state.add_conditional_edges('classify', route_after_classify)
-    state.add_edge('rewrite', 'retrieve')
-    state.add_edge('retrieve', 'generate')
-    state.add_edge('direct_reply', END)
-    state.add_edge('generate', END)
+    builder.add_edge(START, 'classify')
+    builder.add_conditional_edges('classify', route_after_classify, ['rewrite', 'direct_reply'])
+    builder.add_edge('rewrite', 'retrieve')
+    builder.add_edge('retrieve', 'generate')
+    builder.add_edge('direct_reply', END)
+    builder.add_edge('generate', END)
     
-    app = state.compile()
+    graph = builder.compile()
     
-    return app
+    return graph
     
-    # TODO: StateGraph(State), add nodes, entry point, conditional edge, END edges
     # TODO: attach SqliteSaver (SQLITE_PATH) as the checkpointer
-    pass
+    
