@@ -1,1 +1,94 @@
-[]
+[
+  {
+    "question": "how do I add memory?",
+    "expected_source": "add-memory.mdx",
+    "reference_answer": "For short-term memory, compile the graph with a checkpointer and pass a thread_id. For long-term memory, compile it with a store.",
+    "should_route_to": "docs"
+  },
+  {
+    "history": [
+      {
+        "role": "user",
+        "content": "how do I add memory?"
+      },
+      {
+        "role": "assistant",
+        "content": "Compile the graph with a checkpointer."
+      }
+    ],
+    "question": "does it work async?",
+    "expected_source": "add-memory.mdx",
+    "reference_answer": "Yes. There are async checkpointers, such as AsyncPostgresSaver, AsyncMongoDBSaver and AsyncRedisSaver.",
+    "should_route_to": "docs"
+  },
+  {
+    "question": "what's a good pizza?",
+    "expected_source": null,
+    "reference_answer": null,
+    "should_route_to": "other"
+  },
+  {
+    "question": "Why do I need backwards compatibility and why its important",
+    "expected_source": "backward-compatibility.mdx",
+    "reference_answer": "LangGraph runs the latest deployed code against saved state, including existing threads that resume from a checkpoint, so changes such as renaming or removing a node or state key can break in-flight runs.",
+    "should_route_to": "docs"
+  },
+  {
+    "question": "What is the difference between Langgraph and Langchain and how do they work togather?",
+    "expected_source": "overview.mdx",
+    "reference_answer": "LangChain is the agent framework with abstractions and integrations for models, tools and agent loops. LangGraph is the lower-level orchestration runtime. LangChain is often used with LangGraph but is not required.",
+    "should_route_to": "docs"
+  },
+  {
+    "question": "How can i stream messages",
+    "expected_source": "streaming.mdx",
+    "reference_answer": "Call graph.stream or graph.astream with a stream mode; use the messages mode to stream LLM output. The docs recommend event streaming for new applications.",
+    "should_route_to": "docs"
+  },
+  {
+    "question": "why do i need checkpointing?",
+    "expected_source": "checkpointers.mdx",
+    "reference_answer": "A checkpointer saves graph state at each step, which enables human-in-the-loop, conversational memory, time travel and fault tolerance.",
+    "should_route_to": "docs"
+  },
+  {
+    "history": [
+      {
+        "role": "user",
+        "content": "Tell me about langsmith."
+      },
+      {
+        "role": "assistant",
+        "content": "LangSmith is a platform for tracing, evaluating and deploying agents."
+      }
+    ],
+    "question": "how do I trace my app with it",
+    "expected_source": "observability.mdx",
+    "reference_answer": "Create a LangSmith account and API key, then set the tracing environment variables, including LANGSMITH_TRACING=true and LANGSMITH_API_KEY.",
+    "should_route_to": "docs"
+  },
+  {
+    "question": "how do I make my flask api async?",
+    "expected_source": null,
+    "reference_answer": null,
+    "should_route_to": "other"
+  },
+  {
+    "question": "What is pregel",
+    "expected_source": "pregel.mdx",
+    "reference_answer": "Pregel is LangGraph's runtime, which manages the execution of LangGraph applications. Compiling a StateGraph produces a Pregel instance.",
+    "should_route_to": "docs"
+  },
+  {
+    "question": "what is persistance give me code example",
+    "expected_source": "persistence.mdx",
+    "reference_answer": "Persistence keeps information beyond a single graph run, using checkpointers for thread-level state and stores for cross-thread data. Example: graph = builder.compile(checkpointer=InMemorySaver(), store=InMemoryStore())",
+    "should_route_to": "docs"
+  },
+  {
+    "question": "how do join two sql tables",
+    "expected_source": null,
+    "reference_answer": null,
+    "should_route_to": "other"
+  }
+]
