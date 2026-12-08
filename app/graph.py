@@ -3,6 +3,9 @@
 from langgraph.graph import StateGraph, START, END
 from app.nodes import classify, direct_reply, retrieve, rewrite, route_after_classify, generate
 from app.state import State
+import sqlite3
+from langgraph.checkpoint.sqlite import SqliteSaver
+from app import config
 
 
 def build_graph():
@@ -21,8 +24,10 @@ def build_graph():
     builder.add_edge('retrieve', 'generate')
     builder.add_edge('direct_reply', END)
     builder.add_edge('generate', END)
-    
-    graph = builder.compile()
+
+    conn = sqlite3.connect(config.SQLITE_PATH, check_same_thread=False)
+
+    graph = builder.compile(checkpointer=SqliteSaver(conn))
     
     return graph
     
