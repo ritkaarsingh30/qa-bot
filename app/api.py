@@ -1,30 +1,33 @@
 """Single responsibility: HTTP layer. Receive requests, call the graph with conversation_id as thread_id, return the result."""
+from fastapi import FastAPI
+from pydantic import BaseModel
+import uuid
+from app.graph import build_graph
 
+app = FastAPI()
+graph = build_graph()
 
-class ChatRequest:  # TODO: make this a pydantic BaseModel
+class ChatRequest(BaseModel): 
     """Incoming body: message (required), conversation_id (optional)."""
+    message: str
+    conversation_id: str | None = None
 
-    pass
 
-
-class ChatResponse:  # TODO: make this a pydantic BaseModel
+class ChatResponse(BaseModel):  
     """Outgoing body: conversation_id, answer, sources."""
+    conversation_id: str
+    answer: str
+    sources: list[str]
 
-    pass
-
-
+@app.post("/chat")
 def chat(request: ChatRequest) -> ChatResponse:
     """POST /chat handler."""
-    # TODO: generate conversation_id if missing
-    # TODO: invoke graph with config {"configurable": {"thread_id": conversation_id}}
-    # TODO: return answer, sources, conversation_id
-    pass
+    conversation_id = request.conversation_id or str(uuid.uuid4())
+    config = {"configurable": {"thread_id": conversation_id}}
+    ans = graph.invoke( {"messages": [("user", request.message)]}, config=config)
+    return {'answer': ans["answer"], 'sources' : ans["sources"], 'conversation_id': conversation_id}
 
-
+@app.get("/health")
 def health() -> dict:
     """GET /health handler."""
-    # TODO: return a simple status
-    pass
-
-
-# TODO: create the FastAPI app, build the graph once at startup, register the routes
+    return {'status': 'Working Fine'}

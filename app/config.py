@@ -25,5 +25,5 @@ EMBEDDING_DIM = 768
 EMBED_BATCH_SIZE = 50
 # --- Graph and eval ---
 SQLITE_PATH = ROOT / "checkpoints.db"
-LLM_MODEL = "gemini-3.8-flash"
+LLM_MODEL = "gemini-3.5-flash-lite"
 JUDGE_MODEL = "openai/gpt-oss-120b"  # served by Groq
