@@ -52,24 +52,46 @@ def main() -> None:
     routing_ok = 0
     retrieval_ok = 0
     retrieval_total = 0
+    rows = []
     for case in cases:
         result = run_case(case)
+        route_pass = score_routing(case, result=result)
+        retrieval_pass = None  # None = not tested (off-topic case has no expected source)
         if case["expected_source"] is not None:
             retrieval_total += 1
-            if score_retrieval(case, result=result):
-                retrieval_ok+= 1         
-        if score_routing(case, result=result):
+            retrieval_pass = score_retrieval(case, result=result)
+            if retrieval_pass:
+                retrieval_ok+= 1
+        if route_pass:
             routing_ok+= 1
-            
+
+        rows.append({
+            "question": case["question"],
+            "should_route_to": case["should_route_to"],
+            "route": result["route"],
+            "expected_source": case["expected_source"],
+            "sources": result["sources"],
+            "routing_pass": route_pass,
+            "retrieval_pass": retrieval_pass,
+        })
         print(case["question"], "|", result["route"], result["sources"])
 
         time.sleep(15)
 
     print(f"Routing: {routing_ok}/{len(cases)}")
     print(f"Retrieval: {retrieval_ok}/{retrieval_total}")
-    # TODO: add throttling between calls for free-tier rate limits
+
+    summary = {
+        "run_at": time.strftime("%Y-%m-%d"),
+        "routing_ok": routing_ok,
+        "routing_total": len(cases),
+        "retrieval_ok": retrieval_ok,
+        "retrieval_total": retrieval_total,
+        "cases": rows,
+    }
+    with open("eval/results.json", "w") as f:
+        json.dump(summary, f, indent=2)
     # TODO: later, call eval.judge for correctness and faithfulness
-    pass
 
 
 if __name__ == "__main__":

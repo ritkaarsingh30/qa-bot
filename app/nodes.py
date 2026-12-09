@@ -9,8 +9,11 @@ def classify(state: State) -> dict:
     current_msg = state["messages"][-1].content
     ask = llm.get_llm().invoke(
         "This bot answers questions about the LangGraph docs. Classify the user's message.\n"
-        "docs: a question about LangGraph (for example state, nodes, edges, memory, persistence).\n"
-        "other: a greeting, small talk, or an unrelated topic.\n"
+        "docs: a question that could plausibly be about LangGraph or building agents with it, even if "
+        "LangGraph is not named (for example state, nodes, edges, memory, persistence, streaming, "
+        "deployment, versions and backward compatibility).\n"
+        "other: a greeting, small talk, or a topic clearly unrelated to LangGraph "
+        "(other frameworks, general programming, cooking, databases).\n"
         "Reply with only that one word: docs or other.\n"
         f"Message: {current_msg}"
     )

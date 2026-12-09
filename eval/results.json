@@ -1,0 +1,143 @@
+{
+  "run_at": "2026-12-09",
+  "routing_ok": 12,
+  "routing_total": 12,
+  "retrieval_ok": 9,
+  "retrieval_total": 9,
+  "cases": [
+    {
+      "question": "how do I add memory?",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "add-memory.mdx",
+      "sources": [
+        "add-memory.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "does it work async?",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "add-memory.mdx",
+      "sources": [
+        "add-memory.mdx",
+        "checkpointers.mdx",
+        "errors/MISSING_CHECKPOINTER.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "what's a good pizza?",
+      "should_route_to": "other",
+      "route": "other",
+      "expected_source": null,
+      "sources": [],
+      "routing_pass": true,
+      "retrieval_pass": null
+    },
+    {
+      "question": "Why do I need backwards compatibility and why its important",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "backward-compatibility.mdx",
+      "sources": [
+        "backward-compatibility.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "What is the difference between Langgraph and Langchain and how do they work togather?",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "overview.mdx",
+      "sources": [
+        "overview.mdx",
+        "pregel.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "How can i stream messages",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "streaming.mdx",
+      "sources": [
+        "event-streaming.mdx",
+        "streaming.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "why do i need checkpointing?",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "checkpointers.mdx",
+      "sources": [
+        "checkpointers.mdx",
+        "errors/MISSING_CHECKPOINTER.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "how do I trace my app with it",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "observability.mdx",
+      "sources": [
+        "agentic-rag.mdx",
+        "observability.mdx",
+        "quickstart.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "how do I make my flask api async?",
+      "should_route_to": "other",
+      "route": "other",
+      "expected_source": null,
+      "sources": [],
+      "routing_pass": true,
+      "retrieval_pass": null
+    },
+    {
+      "question": "What is pregel",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "pregel.mdx",
+      "sources": [
+        "pregel.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "what is persistance give me code example",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "persistence.mdx",
+      "sources": [
+        "add-memory.mdx",
+        "persistence.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true
+    },
+    {
+      "question": "how do join two sql tables",
+      "should_route_to": "other",
+      "route": "other",
+      "expected_source": null,
+      "sources": [],
+      "routing_pass": true,
+      "retrieval_pass": null
+    }
+  ]
+}
