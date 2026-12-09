@@ -2,7 +2,10 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import uuid
+from app import config
 from app.graph import build_graph
+import json
+from fastapi.responses import FileResponse
 
 app = FastAPI()
 graph = build_graph()
@@ -26,6 +29,19 @@ def chat(request: ChatRequest) -> ChatResponse:
     config = {"configurable": {"thread_id": conversation_id}}
     ans = graph.invoke( {"messages": [("user", request.message)]}, config=config)
     return {'answer': ans["answer"], 'sources' : ans["sources"], 'conversation_id': conversation_id}
+
+
+@app.get("/eval")
+def eval_results():
+    """GET /eval handler: the latest saved eval run."""
+    with open(config.ROOT / "eval" / "results.json") as f:
+        res = json.load(f)
+    return res
+
+@app.get("/")
+def home():
+    """GET / handler: the chat page."""
+    return FileResponse(config.ROOT / "static" / "index.html")
 
 @app.get("/health")
 def health() -> dict:

@@ -2,7 +2,6 @@
 .venv/
 __pycache__/
 *.pyc
-chroma_db/
 *.db
 data/docs/*
 !data/docs/.gitkeep
