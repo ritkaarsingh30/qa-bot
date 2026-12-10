@@ -90,5 +90,27 @@
     "expected_source": null,
     "reference_answer": null,
     "should_route_to": "other"
+  },
+  {
+    "history": [
+      {
+        "role": "user",
+        "content": "how do I add memory?"
+      },
+      {
+        "role": "assistant",
+        "content": "Compile the graph with a checkpointer."
+      }
+    ],
+    "question": "can you show me an example?",
+    "expected_source": "add-memory.mdx",
+    "reference_answer": "Code that compiles the graph with a checkpointer, for example graph = builder.compile(checkpointer=InMemorySaver()).",
+    "should_route_to": "docs"
+  },
+  {
+    "question": "list all the error codes in langgraph",
+    "expected_source": "errors/MULTIPLE_SUBGRAPHS.mdx",
+    "reference_answer": "GRAPH_RECURSION_LIMIT, INVALID_CHAT_HISTORY, INVALID_CONCURRENT_GRAPH_UPDATE, INVALID_GRAPH_NODE_RETURN_VALUE, MISSING_CHECKPOINTER and MULTIPLE_SUBGRAPHS.",
+    "should_route_to": "docs"
   }
 ]

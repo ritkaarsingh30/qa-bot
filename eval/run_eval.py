@@ -3,6 +3,7 @@ import json
 import uuid
 import time
 from app.graph import build_graph
+from eval.judge import judge_correctness, judge_faithfulness
 
 graph = build_graph()
 # Case shape (see cases.json):
@@ -23,7 +24,7 @@ def run_case(case: dict) -> dict:
     new_q = [ {"role": "user", "content": case["question"]} ]
     config = {"configurable": {"thread_id": conversation_id}}
     ans = graph.invoke( {"messages": his + new_q}, config=config)
-    return {"answer" : ans['answer'], "sources" : ans['sources'], "route" : ans['route']}
+    return {"answer" : ans['answer'], "sources" : ans['sources'], "route" : ans['route'], "chunks": [d["document"] for d in ans.get("retrieved_docs", [])]}
 
 
 def score_routing(case: dict, result: dict) -> bool:
@@ -52,16 +53,28 @@ def main() -> None:
     routing_ok = 0
     retrieval_ok = 0
     retrieval_total = 0
+    correct_ok = 0
+    faithful_ok = 0
     rows = []
     for case in cases:
         result = run_case(case)
         route_pass = score_routing(case, result=result)
         retrieval_pass = None  # None = not tested (off-topic case has no expected source)
+        correctness = faithfulness = None
+        correctness_reason = faithfulness_reason = None
         if case["expected_source"] is not None:
             retrieval_total += 1
             retrieval_pass = score_retrieval(case, result=result)
             if retrieval_pass:
                 retrieval_ok+= 1
+            judge_c = judge_correctness(case['question'], case['reference_answer'], result['answer'])
+            judge_f = judge_faithfulness(result["answer"], result["chunks"])
+            correctness, correctness_reason = judge_c["passed"], judge_c["reason"]
+            faithfulness, faithfulness_reason = judge_f["passed"], judge_f["reason"]
+            if correctness:
+                correct_ok += 1
+            if faithfulness:
+                faithful_ok += 1
         if route_pass:
             routing_ok+= 1
 
@@ -73,6 +86,10 @@ def main() -> None:
             "sources": result["sources"],
             "routing_pass": route_pass,
             "retrieval_pass": retrieval_pass,
+            "correctness": correctness,
+            "correctness_reason": correctness_reason,
+            "faithfulness": faithfulness,
+            "faithfulness_reason": faithfulness_reason,
         })
         print(case["question"], "|", result["route"], result["sources"])
 
@@ -80,6 +97,8 @@ def main() -> None:
 
     print(f"Routing: {routing_ok}/{len(cases)}")
     print(f"Retrieval: {retrieval_ok}/{retrieval_total}")
+    print(f"Correctness: {correct_ok}/{retrieval_total}")
+    print(f"Faithfulness: {faithful_ok}/{retrieval_total}")
 
     summary = {
         "run_at": time.strftime("%Y-%m-%d"),
@@ -88,10 +107,11 @@ def main() -> None:
         "retrieval_ok": retrieval_ok,
         "retrieval_total": retrieval_total,
         "cases": rows,
+        "correct_ok": correct_ok,
+        "faithful_ok": faithful_ok
     }
     with open("eval/results.json", "w") as f:
         json.dump(summary, f, indent=2)
-    # TODO: later, call eval.judge for correctness and faithfulness
 
 
 if __name__ == "__main__":

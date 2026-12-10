@@ -1,9 +1,9 @@
 {
-  "run_at": "2026-12-09",
-  "routing_ok": 12,
-  "routing_total": 12,
-  "retrieval_ok": 9,
-  "retrieval_total": 9,
+  "run_at": "2026-12-10",
+  "routing_ok": 14,
+  "routing_total": 14,
+  "retrieval_ok": 10,
+  "retrieval_total": 11,
   "cases": [
     {
       "question": "how do I add memory?",
@@ -14,7 +14,11 @@
         "add-memory.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "Answer includes both short-term memory via a checkpointer with thread_id and long-term memory via a store, matching the reference.",
+      "faithfulness": true,
+      "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation."
     },
     {
       "question": "does it work async?",
@@ -24,10 +28,15 @@
       "sources": [
         "add-memory.mdx",
         "checkpointers.mdx",
-        "errors/MISSING_CHECKPOINTER.mdx"
+        "errors/MISSING_CHECKPOINTER.mdx",
+        "thinking-in-graph-api.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": false,
+      "correctness_reason": "The answer fails to mention the async checkpointers and incorrectly claims the information is not present.",
+      "faithfulness": true,
+      "faithfulness_reason": "The answer only states the information is not present, which is an allowed claim per the exception."
     },
     {
       "question": "what's a good pizza?",
@@ -36,7 +45,11 @@
       "expected_source": null,
       "sources": [],
       "routing_pass": true,
-      "retrieval_pass": null
+      "retrieval_pass": null,
+      "correctness": null,
+      "correctness_reason": null,
+      "faithfulness": null,
+      "faithfulness_reason": null
     },
     {
       "question": "Why do I need backwards compatibility and why its important",
@@ -47,7 +60,11 @@
         "backward-compatibility.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "Contains the essential points from the reference answer",
+      "faithfulness": true,
+      "faithfulness_reason": "All statements are directly supported by the documentation."
     },
     {
       "question": "What is the difference between Langgraph and Langchain and how do they work togather?",
@@ -59,7 +76,11 @@
         "pregel.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "Answer includes the key facts about LangChain and LangGraph and their relationship, matching the reference without contradictions.",
+      "faithfulness": true,
+      "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation."
     },
     {
       "question": "How can i stream messages",
@@ -71,7 +92,11 @@
         "streaming.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "The answer correctly describes using graph.stream (or related streaming functions) with the messages mode to stream LLM output, matching the reference.",
+      "faithfulness": true,
+      "faithfulness_reason": "All three described methods are documented in the provided text."
     },
     {
       "question": "why do i need checkpointing?",
@@ -83,7 +108,11 @@
         "errors/MISSING_CHECKPOINTER.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "The answer includes all the reference key facts (human-in-the-loop, memory, time travel, fault tolerance) and adds relevant details.",
+      "faithfulness": true,
+      "faithfulness_reason": "All listed features are explicitly described in the documentation."
     },
     {
       "question": "how do I trace my app with it",
@@ -96,7 +125,11 @@
         "quickstart.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "Contains all key facts from the reference answer",
+      "faithfulness": true,
+      "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation."
     },
     {
       "question": "how do I make my flask api async?",
@@ -105,7 +138,11 @@
       "expected_source": null,
       "sources": [],
       "routing_pass": true,
-      "retrieval_pass": null
+      "retrieval_pass": null,
+      "correctness": null,
+      "correctness_reason": null,
+      "faithfulness": null,
+      "faithfulness_reason": null
     },
     {
       "question": "What is pregel",
@@ -116,7 +153,11 @@
         "pregel.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "Answer includes the core facts that Pregel is LangGraph's runtime managing execution and is produced by compiling a StateGraph, with extra correct details.",
+      "faithfulness": true,
+      "faithfulness_reason": "All three statements are directly supported by the provided documentation."
     },
     {
       "question": "what is persistance give me code example",
@@ -128,7 +169,11 @@
         "persistence.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": true
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "The answer includes the core facts about persistence using checkpointers and stores and provides the matching code example.",
+      "faithfulness": true,
+      "faithfulness_reason": "All statements are directly supported by the provided documentation."
     },
     {
       "question": "how do join two sql tables",
@@ -137,7 +182,47 @@
       "expected_source": null,
       "sources": [],
       "routing_pass": true,
-      "retrieval_pass": null
+      "retrieval_pass": null,
+      "correctness": null,
+      "correctness_reason": null,
+      "faithfulness": null,
+      "faithfulness_reason": null
+    },
+    {
+      "question": "can you show me an example?",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "add-memory.mdx",
+      "sources": [
+        "add-memory.mdx",
+        "checkpointers.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": true,
+      "correctness": true,
+      "correctness_reason": "Answer includes the required example of compiling a graph with a checkpointer (InMemorySaver) as in the reference.",
+      "faithfulness": true,
+      "faithfulness_reason": "All examples cited (InMemorySaver, PostgresSaver, MongoDBSaver) are directly supported by the provided documentation."
+    },
+    {
+      "question": "list all the error codes in langgraph",
+      "should_route_to": "docs",
+      "route": "docs",
+      "expected_source": "errors/MULTIPLE_SUBGRAPHS.mdx",
+      "sources": [
+        "errors/GRAPH_RECURSION_LIMIT.mdx",
+        "errors/INVALID_CONCURRENT_GRAPH_UPDATE.mdx",
+        "errors/INVALID_GRAPH_NODE_RETURN_VALUE.mdx",
+        "errors/MISSING_CHECKPOINTER.mdx"
+      ],
+      "routing_pass": true,
+      "retrieval_pass": false,
+      "correctness": false,
+      "correctness_reason": "The answer omits INVALID_CHAT_HISTORY and MULTIPLE_SUBGRAPHS, so it does not list all required error codes.",
+      "faithfulness": true,
+      "faithfulness_reason": "All listed error codes are present in the provided documentation."
     }
-  ]
+  ],
+  "correct_ok": 9,
+  "faithful_ok": 11
 }

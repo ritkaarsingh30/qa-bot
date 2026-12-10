@@ -5,8 +5,11 @@ from app.graph import build_graph
 graph = build_graph()
 chat = {"configurable": {"thread_id": "trace-2"}}
 
-for step in graph.stream({"messages": [("user", "and the other one?")]}, chat):
-    print(step, "\n")
+from eval.judge import judge_correctness
+
+q = "what is 2+2?"
+print(judge_correctness(q, "4", "The answer is 4."))   # pass: True
+print(judge_correctness(q, "4", "The answer is 5."))   # pass: False
 
 # print(classify({"messages": [HumanMessage("how do I add memory?")]}))   # expect docs
 # print(classify({"messages": [HumanMessage("what's a good pizza?")]}))   # expect other
