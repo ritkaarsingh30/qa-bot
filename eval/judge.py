@@ -1,13 +1,17 @@
-"""Single responsibility: LLM-as-judge scoring (Groq). Stage 3 of the eval plan."""
-from app import llm
+"""Single responsibility: LLM-as-judge scoring (Groq), using structured output."""
+
 from pydantic import BaseModel
+
+from app import llm
+
 
 class Verdict(BaseModel):
     reason: str
     passed: bool
 
+
 def judge_correctness(question: str, reference: str, answer: str) -> dict:
-    """Does the answer convey the same facts as the reference? Return {"pass": bool, "reason": str}."""
+    """Does the answer convey the same facts as the reference? Return {"passed": bool, "reason": str}."""
     prompt = (
         "You are grading an answer from a documentation Q&A bot.\n"
         "Pass it if it contains the key facts in the reference answer. Extra detail is fine, "
@@ -20,11 +24,11 @@ def judge_correctness(question: str, reference: str, answer: str) -> dict:
     )
     judge = llm.get_judge_llm().with_structured_output(Verdict, method="json_schema")
     result = judge.invoke(prompt)
-    return { 'reason': result.reason, 'passed': result.passed }
+    return {"reason": result.reason, "passed": result.passed}
 
 
 def judge_faithfulness(answer: str, chunks: list[str]) -> dict:
-    """Is every claim in the answer supported by the chunks? Return {"pass": bool, "reason": str}."""
+    """Is every claim in the answer supported by the chunks? Return {"passed": bool, "reason": str}."""
     context = "\n\n".join(chunks)
     prompt = (
         "You are checking whether an answer from a documentation Q&A bot is supported by the docs.\n"
@@ -39,6 +43,4 @@ def judge_faithfulness(answer: str, chunks: list[str]) -> dict:
     )
     judge = llm.get_judge_llm().with_structured_output(Verdict, method="json_schema")
     result = judge.invoke(prompt)
-    return { 'reason': result.reason, 'passed': result.passed }
-    # TODO: strict prompt + structured output
-    pass
+    return {"reason": result.reason, "passed": result.passed}

@@ -12,7 +12,7 @@ DOCS_DIR = ROOT / "data" / "docs"
 CHUNKS_PATH = ROOT / "data" / "chunks.jsonl"
 DOCS_SITE = "https://docs.langchain.com"
 DOCS_URL_PREFIX = "/oss/python/langgraph"  # used to build each page's citation URL
-MAX_CHUNK_TOKENS = 800  # rough estimate (chars / 4). Lower to ~200 if you switch to MiniLM, then regenerate.
+MAX_CHUNK_TOKENS = 800  # rough estimate (chars / 4)
 
 # --- Stage 2: index and retrieval ---
 CHROMA_DIR = ROOT / "chroma_db"

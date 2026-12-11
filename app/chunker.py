@@ -72,13 +72,13 @@ def _jsx(m: re.Match) -> str:
 def _fix_link(m: re.Match) -> str:
     path = m.group(1)
     if path.startswith("/oss/") and not path.startswith(("/oss/python/", "/oss/javascript/")):
-        path = "/oss/python/" + path[len("/oss/"):]
+        path = "/oss/python/" + path[len("/oss/") :]
     return f"]({config.DOCS_SITE}{path})"
 
 
 def _clean_prose(seg: str) -> str:
-    seg = re.sub(r"\{/\*.*?\*/\}", "", seg, flags=re.S)       # MDX comments
-    seg = re.sub(r"^<a id=[^>]*/>\n?", "", seg, flags=re.M)    # anchor stubs
+    seg = re.sub(r"\{/\*.*?\*/\}", "", seg, flags=re.S)  # MDX comments
+    seg = re.sub(r"^<a id=[^>]*/>\n?", "", seg, flags=re.M)  # anchor stubs
     seg = re.sub(r"^import .+ from .+\n?", "", seg, flags=re.M)  # MDX imports
     seg = _JSX.sub(_jsx, seg)
     return _LINK.sub(_fix_link, seg)
@@ -94,12 +94,18 @@ def clean(raw: str) -> tuple[dict, str]:
             if ":" in line:
                 k, v = line.split(":", 1)
                 meta[k.strip()] = v.strip().strip("\"'")
-        text = text[m.end():]
+        text = text[m.end() :]
     # Markers can be indented (inside <Tab> etc.), so allow leading whitespace.
-    text = re.sub(r"^[ \t]*:::js[ \t]*\n.*?^[ \t]*:::[ \t]*\n?", "", text, flags=re.S | re.M)  # drop JS blocks
-    text = re.sub(r"^[ \t]*:::python[ \t]*\n(.*?)^[ \t]*:::[ \t]*\n?", r"\1", text, flags=re.S | re.M)  # keep Python
+    text = re.sub(
+        r"^[ \t]*:::js[ \t]*\n.*?^[ \t]*:::[ \t]*\n?", "", text, flags=re.S | re.M
+    )  # drop JS blocks
+    text = re.sub(
+        r"^[ \t]*:::python[ \t]*\n(.*?)^[ \t]*:::[ \t]*\n?", r"\1", text, flags=re.S | re.M
+    )  # keep Python
     text = _map_outside_code(text, _clean_prose)
-    text = re.sub(r"[ \t]*(?:#|//) \[!code[^\]]*\]", "", text)  # docs-site highlight hints inside code
+    text = re.sub(
+        r"[ \t]*(?:#|//) \[!code[^\]]*\]", "", text
+    )  # docs-site highlight hints inside code
     return meta, re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
@@ -174,20 +180,22 @@ def chunk_file(path: Path, docs_dir: Path) -> list[dict]:
             header += f"\n{meta['description']}"
         for i, part in enumerate(parts, 1):
             doc = f"{header}\n\n{part}"
-            chunks.append({
-                "id": base if len(parts) == 1 else f"{base}-{i}",
-                "document": doc,
-                "metadata": {
-                    "source": rel.as_posix(),
-                    "title": title,
-                    "section": " > ".join(heading_path) or "(intro)",
-                    "url": f"{config.DOCS_SITE}{config.DOCS_URL_PREFIX}/{rel_noext}",
-                    "lang": "python",
-                    "has_code": "```" in part,
-                    "tokens": est_tokens(doc),
-                    "hash": hashlib.sha256(doc.encode("utf-8")).hexdigest()[:16],
-                },
-            })
+            chunks.append(
+                {
+                    "id": base if len(parts) == 1 else f"{base}-{i}",
+                    "document": doc,
+                    "metadata": {
+                        "source": rel.as_posix(),
+                        "title": title,
+                        "section": " > ".join(heading_path) or "(intro)",
+                        "url": f"{config.DOCS_SITE}{config.DOCS_URL_PREFIX}/{rel_noext}",
+                        "lang": "python",
+                        "has_code": "```" in part,
+                        "tokens": est_tokens(doc),
+                        "hash": hashlib.sha256(doc.encode("utf-8")).hexdigest()[:16],
+                    },
+                }
+            )
     return chunks
 
 
@@ -214,7 +222,9 @@ def main() -> None:
     files = {c["metadata"]["source"] for c in chunks}
     print(f"wrote {len(chunks)} chunks from {len(files)} files -> {config.CHUNKS_PATH}")
     print(f"tokens min/median/max: {min(toks)}/{int(statistics.median(toks))}/{max(toks)}")
-    print(f"over MAX_CHUNK_TOKENS ({config.MAX_CHUNK_TOKENS}): {sum(t > config.MAX_CHUNK_TOKENS for t in toks)}")
+    print(
+        f"over MAX_CHUNK_TOKENS ({config.MAX_CHUNK_TOKENS}): {sum(t > config.MAX_CHUNK_TOKENS for t in toks)}"
+    )
     print(f"over 256 (would be truncated by MiniLM): {sum(t > 256 for t in toks)}")
     print(f"chunks with leftover ':::' markers: {sum(':::' in c['document'] for c in chunks)}")
 

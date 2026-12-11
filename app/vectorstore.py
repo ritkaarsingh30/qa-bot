@@ -1,12 +1,17 @@
 """Single responsibility: read and write the Chroma collection. Nothing else touches Chroma."""
+
 import chromadb
-from app import config
-from app import embeddings
+
+from app import config, embeddings
+
 
 def get_collection():
     """Open (or create) the persistent Chroma collection."""
-    client = chromadb.PersistentClient(path = config.CHROMA_DIR)
-    return client.get_or_create_collection(config.COLLECTION_NAME, metadata={"hnsw:space": "cosine"},)
+    client = chromadb.PersistentClient(path=config.CHROMA_DIR)
+    return client.get_or_create_collection(
+        config.COLLECTION_NAME,
+        metadata={"hnsw:space": "cosine"},
+    )
 
 
 def add_chunks(chunks: list[dict]) -> None:

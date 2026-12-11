@@ -1,7 +1,7 @@
 """Single responsibility: the graph's node functions. Each reads State and returns a partial State update."""
 
+from app import config, llm, vectorstore
 from app.state import State
-from app import config, vectorstore, llm
 
 
 def classify(state: State) -> dict:
@@ -19,16 +19,16 @@ def classify(state: State) -> dict:
     )
     reply = ask.text.strip().lower()
     final_route = "other" if "other" in reply else "docs"
-    return {'route' : final_route}
+    return {"route": final_route}
 
 
 def route_after_classify(state: State) -> str:
     """Conditional-edge function: return the name of the next node based on state['route']."""
     curr = state["route"]
     if curr == "docs":
-        return 'rewrite'
+        return "rewrite"
     else:
-        return 'direct_reply'
+        return "direct_reply"
 
 
 def rewrite(state: State) -> dict:
@@ -36,7 +36,7 @@ def rewrite(state: State) -> dict:
     current_msg = state["messages"][-1].content
     all_msg = [m.content for m in state["messages"][0:-1]]
     if len(state["messages"]) == 1:
-        return {"rewritten_query" : current_msg}
+        return {"rewritten_query": current_msg}
 
     new_query = llm.get_llm().invoke(
         "Rewrite the latest message as a standalone question about LangGraph.\n"
@@ -47,29 +47,32 @@ def rewrite(state: State) -> dict:
         f"Latest message: {current_msg}"
     )
     reply = new_query.text.strip()
-    return {"rewritten_query" : reply}
+    return {"rewritten_query": reply}
+
 
 def retrieve(state: State) -> dict:
     """Search Chroma with the rewritten query."""
-    retri = vectorstore.search(state['rewritten_query'], config.TOP_K)
-    return {'retrieved_docs':  retri}
+    retri = vectorstore.search(state["rewritten_query"], config.TOP_K)
+    return {"retrieved_docs": retri}
 
 
 def generate(state: State) -> dict:
     """Answer using only the retrieved chunks, citing sources."""
     context = "\n\n".join(d["document"] for d in state["retrieved_docs"])
     sources = sorted(set(d["metadata"]["source"] for d in state["retrieved_docs"]))
-    query = f"{state['rewritten_query']} Answer from these docs {context} History: {state['messages']}"
+    query = (
+        f"{state['rewritten_query']} Answer from these docs {context} History: {state['messages']}"
+    )
     ans = llm.get_llm().invoke(
         "Answer only from the text below. If the answer is not there, reply with: "
-        "\"I couldn't find that in the docs I searched. Try rephrasing your question.\"\n\n"
+        '"I couldn\'t find that in the docs I searched. Try rephrasing your question."\n\n'
         f"{query}"
     )
-    
-    return {'answer': ans.text, 'messages': [("assistant", ans.text)], 'sources': sources }
+
+    return {"answer": ans.text, "messages": [("assistant", ans.text)], "sources": sources}
 
 
 def direct_reply(state: State) -> dict:
     """Short reply for off-topic or chit-chat input."""
     reply = "I can only answer questions about the LangGraph docs"
-    return{'answer': reply, 'messages': [("assistant", reply)], 'sources' : []}
+    return {"answer": reply, "messages": [("assistant", reply)], "sources": []}
