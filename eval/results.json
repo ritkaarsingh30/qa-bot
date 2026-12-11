@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-12-10",
-  "routing_ok": 14,
+  "run_at": "2026-12-11",
+  "routing_ok": 13,
   "routing_total": 14,
   "retrieval_ok": 10,
   "retrieval_total": 11,
@@ -16,9 +16,9 @@
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": true,
-      "correctness_reason": "Answer includes both short-term memory via a checkpointer with thread_id and long-term memory via a store, matching the reference.",
+      "correctness_reason": "The answer correctly mentions using a checkpointer with thread_id for short-term memory and a store for long-term memory, matching the reference.",
       "faithfulness": true,
-      "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation."
+      "faithfulness_reason": "All statements and code snippets in the answer are directly supported by the provided documentation."
     },
     {
       "question": "does it work async?",
@@ -34,9 +34,9 @@
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": false,
-      "correctness_reason": "The answer fails to mention the async checkpointers and incorrectly claims the information is not present.",
+      "correctness_reason": "The answer says Yes but describes a different async durability mode and does not mention the async checkpointers listed in the reference.",
       "faithfulness": true,
-      "faithfulness_reason": "The answer only states the information is not present, which is an allowed claim per the exception."
+      "faithfulness_reason": "The answer correctly states that LangGraph supports an \"async\" durability mode that persists changes asynchronously while the next step executes, which matches the documentation."
     },
     {
       "question": "what's a good pizza?",
@@ -57,14 +57,15 @@
       "route": "docs",
       "expected_source": "backward-compatibility.mdx",
       "sources": [
-        "backward-compatibility.mdx"
+        "backward-compatibility.mdx",
+        "pregel.mdx"
       ],
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": true,
-      "correctness_reason": "Contains the essential points from the reference answer",
+      "correctness_reason": "Answer includes the key facts about LangGraph applying the latest deployed code to saved state and the risk of breaking in\u2011flight runs, so it passes.",
       "faithfulness": true,
-      "faithfulness_reason": "All statements are directly supported by the documentation."
+      "faithfulness_reason": "All claims are directly supported by the documentation."
     },
     {
       "question": "What is the difference between Langgraph and Langchain and how do they work togather?",
@@ -72,15 +73,17 @@
       "route": "docs",
       "expected_source": "overview.mdx",
       "sources": [
+        "frontend/overview.md",
         "overview.mdx",
+        "persistence.mdx",
         "pregel.mdx"
       ],
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": true,
-      "correctness_reason": "Answer includes the key facts about LangChain and LangGraph and their relationship, matching the reference without contradictions.",
+      "correctness_reason": "Answer includes the key facts about LangChain as the agent framework and LangGraph as the lower-level orchestration runtime and correctly notes they can be used together but LangGraph doesn't require LangChain.",
       "faithfulness": true,
-      "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation."
+      "faithfulness_reason": "All statements are directly supported by the documentation."
     },
     {
       "question": "How can i stream messages",
@@ -94,9 +97,9 @@
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": true,
-      "correctness_reason": "The answer correctly describes using graph.stream (or related streaming functions) with the messages mode to stream LLM output, matching the reference.",
+      "correctness_reason": "Answer correctly describes using graph.stream or astream with stream_mode=\"messages\" to stream LLM output, matching the reference.",
       "faithfulness": true,
-      "faithfulness_reason": "All three described methods are documented in the provided text."
+      "faithfulness_reason": "All stated methods and code snippets are directly supported by the provided documentation."
     },
     {
       "question": "why do i need checkpointing?",
@@ -110,9 +113,9 @@
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": true,
-      "correctness_reason": "The answer includes all the reference key facts (human-in-the-loop, memory, time travel, fault tolerance) and adds relevant details.",
+      "correctness_reason": "The answer includes all the reference key facts (human-in-the-loop, memory, time travel, fault tolerance) and adds extra detail without contradicting the reference.",
       "faithfulness": true,
-      "faithfulness_reason": "All listed features are explicitly described in the documentation."
+      "faithfulness_reason": "All listed features and their descriptions are directly supported by the provided documentation."
     },
     {
       "question": "how do I trace my app with it",
@@ -127,9 +130,9 @@
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": true,
-      "correctness_reason": "Contains all key facts from the reference answer",
+      "correctness_reason": "The answer includes creating a LangSmith account/API key and setting LANGSMITH_TRACING=true and LANGSMITH_API_KEY, matching the reference.",
       "faithfulness": true,
-      "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation."
+      "faithfulness_reason": "All statements are directly supported by the provided documentation."
     },
     {
       "question": "how do I make my flask api async?",
@@ -150,14 +153,16 @@
       "route": "docs",
       "expected_source": "pregel.mdx",
       "sources": [
+        "checkpointers.mdx",
+        "graph-api.mdx",
         "pregel.mdx"
       ],
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": true,
-      "correctness_reason": "Answer includes the core facts that Pregel is LangGraph's runtime managing execution and is produced by compiling a StateGraph, with extra correct details.",
+      "correctness_reason": "The answer includes the core facts that Pregel is LangGraph's runtime managing execution and is produced by compiling a StateGraph, matching the reference.",
       "faithfulness": true,
-      "faithfulness_reason": "All three statements are directly supported by the provided documentation."
+      "faithfulness_reason": "All statements are directly supported by the provided documentation."
     },
     {
       "question": "what is persistance give me code example",
@@ -171,9 +176,9 @@
       "routing_pass": true,
       "retrieval_pass": true,
       "correctness": true,
-      "correctness_reason": "The answer includes the core facts about persistence using checkpointers and stores and provides the matching code example.",
+      "correctness_reason": "Answer includes the main points about persistence using checkpointers and stores and provides the same example code.",
       "faithfulness": true,
-      "faithfulness_reason": "All statements are directly supported by the provided documentation."
+      "faithfulness_reason": "All statements and the code example are directly supported by the provided documentation."
     },
     {
       "question": "how do join two sql tables",
@@ -191,18 +196,15 @@
     {
       "question": "can you show me an example?",
       "should_route_to": "docs",
-      "route": "docs",
+      "route": "other",
       "expected_source": "add-memory.mdx",
-      "sources": [
-        "add-memory.mdx",
-        "checkpointers.mdx"
-      ],
-      "routing_pass": true,
-      "retrieval_pass": true,
-      "correctness": true,
-      "correctness_reason": "Answer includes the required example of compiling a graph with a checkpointer (InMemorySaver) as in the reference.",
-      "faithfulness": true,
-      "faithfulness_reason": "All examples cited (InMemorySaver, PostgresSaver, MongoDBSaver) are directly supported by the provided documentation."
+      "sources": [],
+      "routing_pass": false,
+      "retrieval_pass": false,
+      "correctness": false,
+      "correctness_reason": "The answer does not provide the example code with a checkpointer and instead says it cannot answer, missing the required key fact.",
+      "faithfulness": false,
+      "faithfulness_reason": "The answer claims it can only answer questions about LangGraph docs, which is not supported by the provided documentation."
     },
     {
       "question": "list all the error codes in langgraph",
@@ -213,16 +215,18 @@
         "errors/GRAPH_RECURSION_LIMIT.mdx",
         "errors/INVALID_CONCURRENT_GRAPH_UPDATE.mdx",
         "errors/INVALID_GRAPH_NODE_RETURN_VALUE.mdx",
-        "errors/MISSING_CHECKPOINTER.mdx"
+        "errors/MISSING_CHECKPOINTER.mdx",
+        "errors/MULTIPLE_SUBGRAPHS.mdx",
+        "graph-api-nodes.mdx"
       ],
       "routing_pass": true,
-      "retrieval_pass": false,
+      "retrieval_pass": true,
       "correctness": false,
-      "correctness_reason": "The answer omits INVALID_CHAT_HISTORY and MULTIPLE_SUBGRAPHS, so it does not list all required error codes.",
+      "correctness_reason": "The answer omitted the INVALID_CHAT_HISTORY error code.",
       "faithfulness": true,
-      "faithfulness_reason": "All listed error codes are present in the provided documentation."
+      "faithfulness_reason": "All listed error names are present in the provided documentation."
     }
   ],
-  "correct_ok": 9,
-  "faithful_ok": 11
+  "correct_ok": 8,
+  "faithful_ok": 10
 }

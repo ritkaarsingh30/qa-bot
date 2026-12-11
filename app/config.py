@@ -20,7 +20,7 @@ COLLECTION_NAME = "langgraph_docs"
 EMBEDDING_MODEL = "gemini-embedding-001"
 INGEST_BATCH_SIZE = 20
 INGEST_PAUSE_SECONDS = 30
-TOP_K = 4  # chunks retrieved per question
+TOP_K = 6  # chunks retrieved per question
 EMBEDDING_DIM = 768
 EMBED_BATCH_SIZE = 50
 # --- Graph and eval ---

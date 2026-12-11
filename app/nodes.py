@@ -60,7 +60,11 @@ def generate(state: State) -> dict:
     context = "\n\n".join(d["document"] for d in state["retrieved_docs"])
     sources = sorted(set(d["metadata"]["source"] for d in state["retrieved_docs"]))
     query = f"{state['rewritten_query']} Answer from these docs {context} History: {state['messages']}"
-    ans = llm.get_llm().invoke(f"answer only from the text below say so if it isnt there: {query}")
+    ans = llm.get_llm().invoke(
+        "Answer only from the text below. If the answer is not there, reply with: "
+        "\"I couldn't find that in the docs I searched. Try rephrasing your question.\"\n\n"
+        f"{query}"
+    )
     
     return {'answer': ans.text, 'messages': [("assistant", ans.text)], 'sources': sources }
 
