@@ -21,9 +21,15 @@ EMBEDDING_MODEL = "gemini-embedding-001"
 INGEST_BATCH_SIZE = 20
 INGEST_PAUSE_SECONDS = 30
 TOP_K = 6  # chunks retrieved per question
+LIST_TOP_K = 12  # chunks for list-style questions ("list all the error codes")
+HYBRID_SEARCH = True  # combine dense (Chroma) and keyword (BM25) search
+CANDIDATES_PER_METHOD = 20  # how many each method returns before fusion
+RRF_K = 60  # Reciprocal Rank Fusion constant (60 is the usual default)
 EMBEDDING_DIM = 768
 EMBED_BATCH_SIZE = 50
 # --- Graph and eval ---
 SQLITE_PATH = ROOT / "checkpoints.db"
 LLM_MODEL = "gemini-3.5-flash-lite"
 JUDGE_MODEL = "openai/gpt-oss-120b"  # served by Groq
+HISTORY_MESSAGES = 6  # recent messages shown to the classifier, rewriter and generator
+NOT_FOUND_MESSAGE = "I couldn't find that in the docs I searched. Try rephrasing your question."
