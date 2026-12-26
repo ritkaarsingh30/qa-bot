@@ -36,3 +36,12 @@ def search(query: str, k: int) -> list[dict]:
     for i, doc, meta in zip(ids, documents, metadatas):
         core.append({"id": i, "document": doc, "metadata": meta})
     return core
+
+
+def get_page_chunks(sources: list[str]) -> list[str]:
+    """Return the text of every chunk from the given pages (used to draft a reference answer)."""
+    if not sources:
+        raise ValueError("sources must not be empty")
+    collection = get_collection()
+    result = collection.get(where={"source": {"$in": sources}})
+    return result["documents"]

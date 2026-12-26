@@ -44,3 +44,23 @@ def judge_faithfulness(answer: str, chunks: list[str]) -> dict:
     judge = llm.get_judge_llm().with_structured_output(Verdict, method="json_schema")
     result = judge.invoke(prompt)
     return {"reason": result.reason, "passed": result.passed}
+
+
+def judge_relevance(question: str, answer: str) -> dict:
+    """Does the answer directly address the question? Return {"passed": bool, "reason": str}.
+
+    Used by the live Evaluate button. Faithfulness alone always passes "I couldn't find that",
+    so this second check catches answers that dodge or miss the question.
+    """
+    prompt = (
+        "You are grading an answer from a documentation Q&A bot.\n"
+        "Pass it if the answer directly addresses the question.\n"
+        "Fail it if it says it couldn't find the information, dodges, or answers a different question.\n"
+        "Do not judge whether the facts are true; another check does that.\n"
+        "Give a one-sentence reason.\n\n"
+        f"Question: {question}\n"
+        f"Answer to grade: {answer}"
+    )
+    judge = llm.get_judge_llm().with_structured_output(Verdict, method="json_schema")
+    result = judge.invoke(prompt)
+    return {"reason": result.reason, "passed": result.passed}
