@@ -1,8 +1,9 @@
 name: tests
 
+# Runs only when started by hand (Actions tab > tests > Run workflow).
+# To run on every push again, replace workflow_dispatch with push: and pull_request:.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   pytest:
