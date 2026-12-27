@@ -107,3 +107,34 @@ def test_evaluate_endpoints(offline, monkeypatch):
     off = client.post("/chat", json={"message": "what's a good pizza?", "conversation_id": cid}).json()
     assert off["sources"] == []
     assert client.post("/evaluate", json={"conversation_id": cid}).status_code == 404  # off-topic turn
+
+
+def test_run_stops_cleanly_and_resumes(offline, monkeypatch, tmp_path):
+    """A rate limit mid-run keeps finished cases, and --resume finishes the rest."""
+    cases = [
+        case(id=f"c{i}", question="how do I add memory with a checkpointer?",
+             expected_sources=["add-memory.mdx"], reference_answer="x", should_route_to="docs")
+        for i in range(3)
+    ]
+    calls = {"n": 0}
+
+    def limited_judge(*args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] > 3:  # the 2nd case's correctness call hits the "daily limit"
+            raise RuntimeError("429 rate limit")
+        return {"passed": True, "reason": "ok"}
+
+    monkeypatch.setattr(run_eval, "judge_faithfulness", limited_judge)
+    monkeypatch.setattr(run_eval, "judge_correctness", limited_judge)
+    partial = str(tmp_path / "results.partial.json")
+
+    with pytest.raises(run_eval.RunStopped):
+        run_eval.run_once(cases, 0, partial_path=partial)
+    import json
+    saved = json.load(open(partial))["cases"]
+    assert [r["id"] for r in saved] == ["c0"]
+
+    monkeypatch.setattr(run_eval, "judge_correctness", fake_judge)
+    monkeypatch.setattr(run_eval, "judge_faithfulness", fake_judge)
+    rows = run_eval.run_once(cases, 0, done=saved, partial_path=partial)
+    assert [r["id"] for r in rows] == ["c0", "c1", "c2"]

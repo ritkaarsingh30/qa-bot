@@ -136,7 +136,10 @@ It pauses 15 seconds between cases for the free-tier rate limits, so 51 cases ta
 ```bash
 python -m eval.run_eval --only new-03 old-13   # just these cases
 python -m eval.run_eval --runs 3               # mean and range across three runs
+python -m eval.run_eval --resume               # continue a run that stopped
 ```
+
+Progress is saved to `eval/results.partial.json` after every case. If a run stops, for example when Groq's free tier hits its 100 judge requests a day (about 2 per case), the finished cases are kept and `--resume` picks up from the next one.
 
 ### Run the tests
 

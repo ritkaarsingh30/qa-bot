@@ -4,10 +4,15 @@ Usage (from the project root):
     python -m eval.run_eval                 # one run, saves eval/results.json
     python -m eval.run_eval --runs 3        # three runs, reports mean and range per metric
     python -m eval.run_eval --only new-03   # one case, handy while debugging
+    python -m eval.run_eval --resume        # continue a run that stopped (e.g. a daily rate limit)
+
+Progress is saved to eval/results.partial.json after every case, so a crash or a rate limit
+never loses finished cases. The final eval/results.json is written only when every case is done.
 """
 
 import argparse
 import json
+import os
 import time
 import uuid
 
@@ -116,17 +121,39 @@ def score_case(case: dict, result: dict) -> dict:
     return row
 
 
-def run_once(cases: list[dict], pause: float) -> list[dict]:
-    """Run and score every case once, pausing between cases for free-tier rate limits."""
-    rows = []
-    for i, case in enumerate(cases, start=1):
-        row = score_case(case, run_case(case))
+class RunStopped(Exception):
+    """Raised when a case can't finish (e.g. an API rate limit). Finished cases are already saved."""
+
+
+def save_json(path: str, data: dict) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+def run_once(cases: list[dict], pause: float, done: list[dict] | None = None, partial_path: str | None = None) -> list[dict]:
+    """Run and score every case not already in done, saving progress after each one.
+
+    On any error (most often a free-tier rate limit) the finished cases stay saved and
+    RunStopped is raised, so the run can continue later with --resume.
+    """
+    rows = list(done or [])
+    finished = {r["id"] for r in rows}
+    todo = [c for c in cases if c.get("id") not in finished]
+    for i, case in enumerate(todo, start=1):
+        try:
+            row = score_case(case, run_case(case))
+        except Exception as err:  # noqa: BLE001 - any API error should stop the run cleanly
+            raise RunStopped(f"Stopped at {case.get('id')} ({len(rows)}/{len(cases)} done): {err}") from err
         rows.append(row)
-        mark = "PASS" if row["end_to_end"] else "FAIL"
-        print(f"[{i}/{len(cases)}] {mark} {row['id']} {row['question']!r} -> {row['route']} {row['sources']}")
-        if i < len(cases):
+        if partial_path:
+            save_json(partial_path, {"partial": True, "cases": rows})
+        failed = metrics.failed_checks(row)
+        mark = "PASS" if row["end_to_end"] else "FAIL (" + ", ".join(failed) + ")"
+        print(f"[{len(rows)}/{len(cases)}] {mark} {row['id']} {row['question']!r} -> {row['route']} {row['sources']}")
+        if i < len(todo):
             time.sleep(pause)
-    return rows
+    order = {c.get("id"): n for n, c in enumerate(cases)}
+    return sorted(rows, key=lambda r: order.get(r["id"], len(order)))
 
 
 def print_summary(s: dict) -> None:
@@ -149,16 +176,35 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--pause", type=float, default=15, help="seconds between cases")
     parser.add_argument("--only", nargs="*", help="case ids to run")
+    parser.add_argument("--resume", action="store_true", help="continue from the saved partial run")
     args = parser.parse_args()
 
     cases = load_cases(args.cases)
     if args.only:
         cases = [c for c in cases if c.get("id") in set(args.only)]
 
+    partial_path = args.out.replace(".json", ".partial.json")
+    done = []
+    if args.resume:
+        if args.runs != 1:
+            parser.error("--resume works with a single run")
+        if os.path.exists(partial_path):
+            with open(partial_path, encoding="utf-8") as f:
+                done = json.load(f)["cases"]
+            print(f"Resuming: {len(done)} cases already done")
+
     all_rows, summaries = [], []
     for run in range(1, args.runs + 1):
         print(f"--- run {run}/{args.runs} ---")
-        rows = run_once(cases, args.pause)
+        try:
+            rows = run_once(cases, args.pause, done if run == 1 else None, partial_path if run == 1 else None)
+        except RunStopped as stop:
+            print(stop)
+            if run == 1:
+                print(f"Finished cases are saved in {partial_path}. Run again with --resume to continue.")
+            else:
+                print("Earlier full runs were not saved; rerun with --runs when the limit clears.")
+            raise SystemExit(1)
         all_rows.append(rows)
         summaries.append(metrics.summarize(rows))
         print_summary(summaries[-1])
@@ -171,8 +217,9 @@ def main() -> None:
     result = {"run_at": time.strftime("%Y-%m-%d"), "runs": args.runs, **summaries[0], "cases": cases_out}
     if args.runs > 1:
         result["spread"] = metrics.spread(summaries, HEADLINE)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2, ensure_ascii=False)
+    save_json(args.out, result)
+    if os.path.exists(partial_path):
+        os.remove(partial_path)
     print(f"Saved {args.out}")
 
 

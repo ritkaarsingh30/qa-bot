@@ -111,3 +111,18 @@ def spread(summaries: list[dict], keys: list[str]) -> dict:
         if values:
             out[key] = {"mean": round(mean(values), 2), "min": min(values), "max": max(values)}
     return out
+
+
+CHECK_NAMES = {
+    "routing_pass": "routing",
+    "retrieval_pass": "retrieval",
+    "all_pages_pass": "all pages",
+    "abstain_pass": "abstain",
+    "correctness": "correctness",
+    "faithfulness": "faithfulness",
+}
+
+
+def failed_checks(row: dict) -> list[str]:
+    """Names of the checks that failed or weren't reached, for the progress log."""
+    return [name for key, name in CHECK_NAMES.items() if row.get(key) is False or row.get(key) == NOT_REACHED]

@@ -6,3 +6,5 @@ __pycache__/
 data/docs/*
 !data/docs/.gitkeep
 *.db-*
+eval/*.partial.json
+

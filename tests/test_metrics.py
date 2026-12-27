@@ -74,3 +74,10 @@ def test_every_case_file_reference_exists():
     for c in cases:
         assert set(metrics.expected_sources(c)) <= pages, c["id"]
         assert set(c.get("expected_chunks", [])) <= ids, c["id"]
+
+
+def test_failed_checks_names_what_broke():
+    row = _row(retrieval_pass=True, correctness=False, faithfulness=True)
+    assert metrics.failed_checks(row) == ["correctness"]
+    declined = _row(routing_pass=False, correctness="not_reached")
+    assert metrics.failed_checks(declined) == ["routing", "correctness"]
