@@ -77,22 +77,39 @@ A question that is wrongly declined counts once, in end to end, instead of faili
 
 ### Results
 
-| Run | Cases | Routing | Retrieval | Correctness | Faithfulness | End to end |
-|---|---|---|---|---|---|---|
-| Dec 11, 2026: dense search, latest-message router | 14 | 13/14 | 10/11 | 8/11 | 10/11 | not measured |
-| After hybrid search, history-aware routing, list k | 51 | run `python -m eval.run_eval` to fill in | | | | |
+Latest run, Dec 27, 2026, 51 cases:
+
+| Metric | Score |
+|---|---|
+| Routing | 51/51 |
+| Retrieval (expected page found) | 41/41 |
+| All pages found | 40/41 |
+| Chunk recall | 0.88 |
+| Correctness | 30/41 |
+| Faithfulness | 41/41 |
+| Says "not found" when it should | 4/4 |
+| End to end | 40/51 |
+| Median answer time | 4.9 s (slowest 13.0 s) |
+
+By category, end to end: abstain 4/4, keyword 3/3, off-topic 6/6, typo 1/1, fact 9/11, compare 5/6, list 2/3, how-to 6/10, follow-up 4/7. Per-case results, with the rewritten query, retrieved chunks and the judge's reasons, are in `eval/results.json`.
 
 ### What the evals changed
 
 - **A routing bug.** A question that didn't mention "LangGraph" was refused as off-topic. Loosening the classifier prompt took routing from 11/12 to 12/12 on the test set at the time, with the off-topic cases still declined.
 - **A blind spot in the retrieval metric.** One case retrieved the right *page* but the bot still couldn't answer. The page-level retrieval score passed; the correctness judge caught it, which led to chunk-level recall.
-- **Three misses, three fixes** (to be confirmed by the 51-case run):
+- **Three misses from the first test set, and what changed:**
 
-| Case | What happened | Change |
-|---|---|---|
-| "Can you show me an example?" as a follow-up | Declined, because the classifier saw only the latest message | The classifier now reads the recent history |
-| "Does it work async?" | Answered about the `durability="async"` setting instead of async checkpointers, likely because those examples are mostly code | BM25 matches `async` inside names like `AsyncPostgresSaver`, fused with embedding search |
-| "List all the error codes" | One of six error pages pushed out of the top 6 | List questions retrieve 12 chunks |
+| Case | What happened | Change | Now |
+|---|---|---|---|
+| "Can you show me an example?" as a follow-up | Declined, because the classifier saw only the latest message | The classifier reads the recent history | Passes |
+| "Does it work async?" | Answered about the `durability="async"` setting instead of async checkpointers | BM25 keyword search fused with embedding search | Still fails: the rewrite says "asynchronously", which keyword search doesn't match to "async" |
+| "List all the error codes" | One of six error pages pushed out of the top 6 | List questions retrieve 12 chunks | Still fails: 5 of 6 error pages found |
+
+### Known limitations
+
+- **Over-cautious answers.** Two questions whose pages were retrieved (backwards compatibility, a persistence code example) got "I couldn't find that". The answer prompt is the likely cause.
+- **Strict references.** Five answers were marked incomplete for leaving out a secondary detail the reference asks for, such as a version number.
+- **Search gaps.** Some chunks are still missed, such as the interrupt setup steps and two of the four interrupt rules.
 
 On the free API tiers, several simultaneous users will hit rate limits, and saved conversations reset when the server restarts.
 
