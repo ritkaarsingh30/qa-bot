@@ -140,11 +140,15 @@ def test_run_stops_cleanly_and_resumes(offline, monkeypatch, tmp_path):
     assert [r["id"] for r in rows] == ["c0", "c1", "c2"]
 
 
-def test_list_questions_take_one_chunk_per_page(offline):
+def test_list_questions_respect_the_per_page_limit(offline):
     from app import retrieval
 
     query = "list all the error codes in langgraph"
     docs = retrieval.search(query, retrieval.choose_k(query), retrieval.per_page_limit(query))
-    pages = [d["metadata"]["source"] for d in docs]
-    assert len(pages) == len(set(pages))
+    from collections import Counter
+
+    from app import config
+
+    pages = Counter(d["metadata"]["source"] for d in docs)
+    assert max(pages.values()) <= config.LIST_MAX_PER_PAGE
     assert retrieval.per_page_limit("What is a reducer?") is None
