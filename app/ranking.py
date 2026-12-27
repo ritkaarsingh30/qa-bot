@@ -34,3 +34,22 @@ def rrf_fuse(ranked_lists: list[list[str]], rrf_k: int = 60) -> list[str]:
             scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (rrf_k + rank)
             first_seen.setdefault(doc_id, len(first_seen))
     return sorted(scores, key=lambda i: (-scores[i], first_seen[i]))
+
+
+def limit_per_group(ids: list[str], group_of: dict[str, str], max_per_group: int, k: int) -> list[str]:
+    """Walk a ranked list and keep at most max_per_group IDs from each group, up to k IDs.
+
+    Used for list questions: the group is the docs page, so the k slots spread across more
+    pages instead of filling up with several sections of the same page.
+    """
+    kept: list[str] = []
+    counts: dict[str, int] = {}
+    for doc_id in ids:
+        group = group_of[doc_id]
+        if counts.get(group, 0) >= max_per_group:
+            continue
+        counts[group] = counts.get(group, 0) + 1
+        kept.append(doc_id)
+        if len(kept) == k:
+            break
+    return kept

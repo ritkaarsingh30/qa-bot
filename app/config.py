@@ -22,6 +22,7 @@ INGEST_BATCH_SIZE = 20
 INGEST_PAUSE_SECONDS = 30
 TOP_K = 6  # chunks retrieved per question
 LIST_TOP_K = 12  # chunks for list-style questions ("list all the error codes")
+LIST_MAX_PER_PAGE = 1  # list questions: at most this many chunks from one docs page (None = no limit)
 HYBRID_SEARCH = True  # combine dense (Chroma) and keyword (BM25) search
 CANDIDATES_PER_METHOD = 20  # how many each method returns before fusion
 RRF_K = 60  # Reciprocal Rank Fusion constant (60 is the usual default)

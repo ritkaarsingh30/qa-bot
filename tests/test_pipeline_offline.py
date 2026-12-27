@@ -138,3 +138,13 @@ def test_run_stops_cleanly_and_resumes(offline, monkeypatch, tmp_path):
     monkeypatch.setattr(run_eval, "judge_faithfulness", fake_judge)
     rows = run_eval.run_once(cases, 0, done=saved, partial_path=partial)
     assert [r["id"] for r in rows] == ["c0", "c1", "c2"]
+
+
+def test_list_questions_take_one_chunk_per_page(offline):
+    from app import retrieval
+
+    query = "list all the error codes in langgraph"
+    docs = retrieval.search(query, retrieval.choose_k(query), retrieval.per_page_limit(query))
+    pages = [d["metadata"]["source"] for d in docs]
+    assert len(pages) == len(set(pages))
+    assert retrieval.per_page_limit("What is a reducer?") is None

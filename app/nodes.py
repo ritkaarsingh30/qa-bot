@@ -57,7 +57,7 @@ def rewrite(state: State) -> dict:
 def retrieve(state: State) -> dict:
     """Search with the rewritten query: hybrid dense + keyword, more chunks for list questions."""
     query = state["rewritten_query"]
-    retri = retrieval.search(query, retrieval.choose_k(query))
+    retri = retrieval.search(query, retrieval.choose_k(query), retrieval.per_page_limit(query))
     return {"retrieved_docs": retri}
 
 

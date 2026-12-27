@@ -22,3 +22,12 @@ def test_list_questions_are_detected():
 def test_ordinary_questions_are_not_list_questions():
     assert not is_list_question("What is a reducer?")
     assert not is_list_question("how do I add memory?")
+
+
+def test_limit_per_group_spreads_slots_across_pages():
+    from app.ranking import limit_per_group
+
+    ranked = ["a1", "a2", "a3", "b1", "c1", "b2", "d1"]
+    page = {i: i[0] for i in ranked}
+    assert limit_per_group(ranked, page, 1, 4) == ["a1", "b1", "c1", "d1"]
+    assert limit_per_group(ranked, page, 2, 4) == ["a1", "a2", "b1", "c1"]
