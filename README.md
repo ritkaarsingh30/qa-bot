@@ -110,6 +110,7 @@ By category, end to end: abstain 4/4, keyword 3/3, off-topic 6/6, typo 1/1, fact
 - **Over-cautious answers.** Two questions whose pages were retrieved (backwards compatibility, a persistence code example) got "I couldn't find that". The answer prompt is the likely cause.
 - **Strict references.** Five answers were marked incomplete for leaving out a secondary detail the reference asks for, such as a version number.
 - **Search gaps.** Some chunks are still missed, such as the interrupt setup steps and two of the four interrupt rules.
+- **Exhaustive lists.** "List all the error codes" finds 5 of the 6 error pages, even with 12 chunks for list questions. I tested capping each page at 1 or 2 chunks so the slots spread across more pages. It fixed this question but broke another that needs several sections of one page, so I didn't keep it. With more sections in the docs, a metadata filter (search only `errors/` for error questions) would be the next step.
 
 On the free API tiers, several simultaneous users will hit rate limits, and saved conversations reset when the server restarts.
 
