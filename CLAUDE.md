@@ -10,7 +10,7 @@ This is a learning project: the user writes the implementation. Do not write fun
 
 A Q&A bot over the Python LangGraph docs: Gemini for embeddings and chat, Chroma for the index, LangGraph for the flow, FastAPI for HTTP, and a Groq model as the eval judge.
 
-It is partly built. Ingestion and retrieval are implemented; much of the graph, API and eval code is still `TODO` stubs. Check a function body before assuming it works. `README.md` is currently a skeleton of TODOs.
+It is fully built: ingestion, hybrid retrieval, the graph, the API, the eval runner, and the live Evaluate button. Unit tests and an offline end-to-end test live in `tests/`.
 
 ## Commands
 
@@ -22,19 +22,19 @@ pip install -r requirements.txt
 
 python -m app.chunker    # data/docs/*.md(x) -> data/chunks.jsonl (offline)
 python -m app.ingest     # data/chunks.jsonl -> chroma_db/ (calls Gemini, slow)
-python -m app.scatch     # untracked scratch script: one retrieval query
-python -m eval.run_eval  # eval harness (stub)
+python -m eval.run_eval  # eval harness (needs both API keys)
+python -m pytest -q      # tests (no API keys needed)
 ```
 
 `.env` needs `GEMINI_API_KEY` and `GROQ_API_KEY`. Embedding, retrieval and LLM calls use free-tier quota.
 
-No test suite or linter is configured.
+Tests run with pytest (`requirements-dev.txt`) and in GitHub Actions. No linter is configured.
 
 ## Architecture
 
 **Offline pipeline:** `chunker` -> `data/chunks.jsonl` -> `ingest` -> `vectorstore` -> `embeddings`.
 
-**Online flow (target design):** `api` -> `graph`: classify -> (rewrite -> retrieve -> generate | direct_reply). Each node in `nodes.py` reads `State` and returns a partial update. A SQLite checkpointer (`config.SQLITE_PATH`) keeps history, with `conversation_id` used as the `thread_id`. `eval/run_eval.py` is meant to invoke the graph directly, not through HTTP.
+**Online flow:** `api` -> `graph`: classify -> (rewrite -> retrieve -> generate | direct_reply). `retrieve` calls `retrieval.py`, which fuses Chroma results with BM25 (`bm25.py`) using reciprocal rank fusion. Each node in `nodes.py` reads `State` and returns a partial update. A SQLite checkpointer (`config.SQLITE_PATH`) keeps history, with `conversation_id` used as the `thread_id`. `eval/run_eval.py` is meant to invoke the graph directly, not through HTTP.
 
 **Boundaries** (each module's docstring states its single responsibility):
 
@@ -53,4 +53,4 @@ No test suite or linter is configured.
 
 ## Eval cases
 
-`eval/cases.json` is currently empty. Case shape: `question`, `history` (optional), `expected_source`, `reference_answer`, `should_route_to`. Routing and retrieval are scored without an LLM; correctness and faithfulness are to be scored by `eval/judge.py`.
+`eval/cases.json` holds 51 cases. Case shape: `id`, `category`, `question`, `history` (optional), `expected_source`, `expected_sources`, `expected_chunks`, `reference_answer`, `should_route_to`, `should_abstain`. Routing, retrieval, chunk recall and abstain are scored in code (`eval/metrics.py`); correctness and faithfulness by `eval/judge.py`. Every page and chunk ID in the file must exist in `data/chunks.jsonl` (a test checks this).

@@ -70,6 +70,22 @@
         .pass { color: #1a7f37; font-weight: 700; }
         .fail { color: #cf222e; font-weight: 700; }
         .na { color: #8c959f; }
+
+        /* evaluate an answer */
+        .eval-btn { margin-top: 8px; padding: 4px 12px; font-size: 0.85rem; background: #fff; color: #0969da; border: 1px solid #0969da; }
+        .eval-btn:disabled { background: #fff; color: #8c959f; border-color: #d0d7de; }
+        .secondary { background: #fff; color: #0969da; border: 1px solid #0969da; }
+        .secondary:disabled { background: #fff; color: #8c959f; border-color: #d0d7de; }
+        #case:empty { display: none; }
+        #case { border: 1px solid #d8dee4; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+        .field { margin: 0 0 8px; }
+        .field b { display: block; font-size: 0.85rem; color: #57606a; }
+        .check { display: flex; gap: 8px; align-items: baseline; margin: 6px 0; }
+        .check .reason { color: #57606a; font-size: 0.9rem; }
+        .overall { font-weight: 700; margin-top: 10px; }
+        textarea { width: 100%; min-height: 90px; font: inherit; padding: 8px; border: 1px solid #d0d7de; border-radius: 8px; }
+        .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+        .error { color: #cf222e; }
     </style>
 </head>
 <body>
@@ -88,16 +104,21 @@
     </section>
 
     <section class="card">
-        <h2>Eval results</h2>
-        <div class="pills" id="pills"></div>
-        <p class="note" id="note">Loading…</p>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr><th>Question</th><th>Route</th><th>Routing</th><th>Expected source</th><th>Retrieval</th><th>Correct</th><th>Faithful</th></tr>
-                </thead>
-                <tbody id="rows"></tbody>
-            </table>
+        <h2>Eval</h2>
+        <p class="note">Click Evaluate under an answer to have a second model grade it.</p>
+        <div id="case"></div>
+        <button id="show-saved" class="secondary" type="button">Show saved results</button>
+        <div id="saved" hidden>
+            <div class="pills" id="pills"></div>
+            <p class="note" id="note">Loading…</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Question</th><th>Route</th><th>Routing</th><th>Expected source</th><th>Retrieval</th><th>Correct</th><th>Faithful</th></tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </div>
         </div>
     </section>
 </main>
@@ -111,6 +132,9 @@
     const box = document.getElementById("messages");
     const input = document.getElementById("msg");
     const button = document.getElementById("send");
+    // goes up with every message; an eval reply that arrives after a newer message is dropped
+    let turn = 0;
+    let evalButton = null;
 
     function addMessage(kind, text) {
         const empty = document.getElementById("empty");
@@ -137,6 +161,14 @@
                 row.appendChild(tag);
             }
             div.appendChild(row);
+
+            // only answers that came from the docs can be graded
+            evalButton = document.createElement("button");
+            evalButton.type = "button";
+            evalButton.className = "eval-btn";
+            evalButton.textContent = "Evaluate";
+            evalButton.addEventListener("click", evaluateLatest);
+            div.appendChild(evalButton);
         }
         box.scrollTop = box.scrollHeight;
     }
@@ -146,6 +178,9 @@
         const text = input.value.trim();
         if (!text) return;
         input.value = "";
+        turn += 1;
+        if (evalButton) { evalButton.remove(); evalButton = null; }
+        document.getElementById("case").replaceChildren();
         addMessage("user", text);
         const reply = addMessage("bot thinking", "Thinking…");
         button.disabled = true;
@@ -172,7 +207,8 @@
     // ---------- eval results ----------
     function mark(value, reason) {
         const span = document.createElement("span");
-        if (value === null) { span.className = "na"; span.textContent = "n/a"; }
+        if (value === null || value === undefined) { span.className = "na"; span.textContent = "n/a"; }
+        else if (value === "not_reached") { span.className = "fail"; span.textContent = "–"; reason = reason || "Not reached: the question was declined before this step."; }
         else if (value) { span.className = "pass"; span.textContent = "✓"; }
         else { span.className = "fail"; span.textContent = "✗"; }
         if (reason) span.title = reason;   // hover to read the judge's explanation
@@ -199,7 +235,10 @@
                 "Retrieval " + d.retrieval_ok + "/" + d.retrieval_total,
                 "Correctness " + d.correct_ok + "/" + d.retrieval_total,
                 "Faithfulness " + d.faithful_ok + "/" + d.retrieval_total,
-            ]) {
+            ].concat(d.end_to_end_total ? [
+                "Says 'not found' when it should " + d.abstain_ok + "/" + d.abstain_total,
+                "End to end " + d.end_to_end_ok + "/" + d.end_to_end_total,
+            ] : [])) {
                 const pill = document.createElement("span");
                 pill.className = "pill";
                 pill.textContent = label;
@@ -228,7 +267,162 @@
             note.textContent = "Eval results are not available right now.";
         }
     }
-    loadEval();
+    const showSaved = document.getElementById("show-saved");
+    showSaved.addEventListener("click", () => {
+        showSaved.disabled = true;   // calling loadEval twice would duplicate the rows
+        document.getElementById("saved").hidden = false;
+        loadEval();
+    });
+
+    // ---------- evaluate one answer ----------
+    async function postJSON(url, body) {
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error("status " + res.status);
+        return res.json();
+    }
+
+    function field(label, text) {
+        const p = document.createElement("p");
+        p.className = "field";
+        const b = document.createElement("b");
+        b.textContent = label;
+        p.append(b, document.createTextNode(text));
+        return p;
+    }
+
+    function checkLine(label, verdict) {
+        // the mark keeps the reason as a tooltip; it is also shown as text, since phones can't hover
+        const div = document.createElement("div");
+        div.className = "check";
+        const name = document.createElement("span");
+        name.textContent = label;
+        const reason = document.createElement("span");
+        reason.className = "reason";
+        reason.textContent = verdict.reason;
+        div.append(name, mark(verdict.passed, verdict.reason), reason);
+        return div;
+    }
+
+    async function evaluateLatest() {
+        const myTurn = turn;
+        const caseBox = document.getElementById("case");
+        evalButton.disabled = true;
+        evalButton.textContent = "Evaluating…";
+        caseBox.replaceChildren(field("", "Evaluating…"));
+        caseBox.scrollIntoView({behavior: "smooth", block: "start"});
+        try {
+            const d = await postJSON("/evaluate", {conversation_id: conversationId});
+            if (myTurn !== turn) return;
+            renderCase(d, myTurn);
+            evalButton.textContent = "Evaluated";
+        } catch (err) {
+            if (myTurn !== turn) return;
+            caseBox.replaceChildren(field("", "Couldn't evaluate this answer. The judge may be rate-limited, so try again in a minute."));
+            caseBox.firstChild.classList.add("error");
+            evalButton.disabled = false;
+            evalButton.textContent = "Evaluate";
+        }
+    }
+
+    function renderCase(d, myTurn) {
+        const caseBox = document.getElementById("case");
+        const verdicts = {faithful: d.faithful.passed, relevant: d.relevant.passed};
+        const overall = document.createElement("p");
+        overall.className = "overall";
+        const correctLine = document.createElement("div");
+
+        function updateOverall() {
+            // PASS only when every score shown passes; without Correct, PASS doesn't mean the answer is complete
+            const shown = Object.values(verdicts).filter(v => v !== undefined);
+            const ok = shown.every(Boolean);
+            overall.className = "overall " + (ok ? "pass" : "fail");
+            overall.textContent = "Overall: " + (ok ? "PASS" : "FAIL") +
+                ("correct" in verdicts ? "" : " (correctness not scored yet)");
+        }
+
+        // reference answer: draft, human check, then score
+        const genBtn = document.createElement("button");
+        genBtn.type = "button";
+        genBtn.className = "secondary";
+        genBtn.textContent = "Generate reference answer";
+        const ref = document.createElement("textarea");
+        ref.id = "reference";
+        ref.placeholder = "Reference answer: write one, or generate a draft and check it against the docs";
+        const label = document.createElement("label");
+        label.className = "row";
+        const tick = document.createElement("input");
+        tick.type = "checkbox";
+        tick.id = "checked";
+        label.append(tick, document.createTextNode("I checked this against the docs"));
+        const scoreBtn = document.createElement("button");
+        scoreBtn.type = "button";
+        scoreBtn.textContent = "Score correctness";
+        scoreBtn.disabled = true;
+
+        function refreshScoreButton() { scoreBtn.disabled = !(ref.value.trim() && tick.checked); }
+
+        ref.addEventListener("input", () => {
+            // an edited reference invalidates the old check and the old score
+            tick.checked = false;
+            delete verdicts.correct;
+            correctLine.replaceChildren();
+            refreshScoreButton();
+            updateOverall();
+        });
+        tick.addEventListener("change", refreshScoreButton);
+
+        genBtn.addEventListener("click", async () => {
+            genBtn.disabled = true;
+            genBtn.textContent = "Drafting…";
+            try {
+                const r = await postJSON("/reference", {conversation_id: conversationId});
+                if (myTurn !== turn) return;
+                ref.value = r.reference;
+                ref.dispatchEvent(new Event("input"));
+                genBtn.textContent = "Generate again";
+            } catch (err) {
+                if (myTurn !== turn) return;
+                genBtn.textContent = "Couldn't draft. Try again";
+            } finally {
+                genBtn.disabled = false;
+            }
+        });
+
+        scoreBtn.addEventListener("click", async () => {
+            scoreBtn.disabled = true;
+            scoreBtn.textContent = "Scoring…";
+            try {
+                const v = await postJSON("/correctness", {conversation_id: conversationId, reference: ref.value});
+                if (myTurn !== turn) return;
+                verdicts.correct = v.passed;
+                correctLine.replaceChildren(checkLine("Correct", v));
+                updateOverall();
+            } catch (err) {
+                if (myTurn !== turn) return;
+                correctLine.replaceChildren(field("", "Couldn't score correctness. Try again in a minute."));
+            } finally {
+                scoreBtn.textContent = "Score correctness";
+                refreshScoreButton();
+            }
+        });
+
+        const refRow = document.createElement("div");
+        refRow.className = "row";
+        refRow.append(genBtn, scoreBtn);
+        updateOverall();
+        caseBox.replaceChildren(
+            field("Question", d.question),
+            field("Answer", d.answer),
+            field("Sources", d.sources.join(", ") || "none"),
+            checkLine("Faithful", d.faithful),
+            checkLine("Answers the question", d.relevant),
+            ref, label, refRow, correctLine, overall,
+        );
+    }
 </script>
 </body>
 </html>

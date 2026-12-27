@@ -8,23 +8,25 @@ A retrieval-augmented (RAG) chatbot that answers questions about the [LangGraph 
 ## Features
 
 - **Grounded answers with sources.** The model answers only from retrieved documentation and says so when it can't find the answer.
-- **Follow-up questions.** "Does it work async?" is rewritten into a standalone search query using the chat history.
+- **Follow-up questions.** "Does it work async?" is rewritten into a standalone search query using the chat history, and the router reads the history too, so short follow-ups aren't mistaken for off-topic messages.
+- **Hybrid search.** Embedding search and keyword search (BM25) are combined with reciprocal rank fusion, so exact names like `AsyncPostgresSaver` or `INVALID_CHAT_HISTORY` are found as well as meaning. List questions get more chunks.
 - **Intent routing.** Off-topic questions are declined without running retrieval.
 - **Persistent conversations.** Each conversation is a LangGraph thread saved with a SQLite checkpointer.
-- **Evaluation built in.** Routing and retrieval checks, plus an LLM judge for correctness and faithfulness.
+- **Evaluation built in.** 51 test cases in 9 categories, code checks for routing and retrieval, and an LLM judge for correctness and faithfulness.
+- **Evaluate any answer live.** An Evaluate button under each answer has a second model grade it, with an optional correctness check against a reference answer you approve.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     Q[User message] --> C{classify}
-    C -- docs --> R[rewrite] --> S[retrieve] --> G[generate] --> A[Answer + sources]
+    C -- docs --> R[rewrite] --> S[hybrid retrieve] --> G[generate] --> A[Answer + sources]
     C -- off-topic --> D[direct reply]
 ```
 
 **Indexing (offline).** 42 documentation pages are split by heading into 492 chunks, embedded, and stored in Chroma.
 
-**Answering (per message).** A LangGraph state machine classifies the message, rewrites follow-ups, retrieves the 6 closest chunks, and generates an answer from them.
+**Answering (per message).** A LangGraph state machine classifies the message (with the recent history), rewrites follow-ups, retrieves 6 chunks (12 for list questions) by fusing embedding search and BM25 keyword search, and generates an answer from them.
 
 ## Tech stack
 
@@ -34,6 +36,8 @@ flowchart LR
 | Chat model | Gemini (`gemini-3.5-flash-lite`) |
 | Embeddings | Gemini (`gemini-embedding-001`, 768 dimensions) |
 | Vector store | Chroma (cosine similarity) |
+| Keyword search | BM25, implemented in `app/bm25.py` over the committed chunk file |
+| Fusion | Reciprocal rank fusion (k = 60) |
 | API | FastAPI |
 | Memory | LangGraph `SqliteSaver` |
 | Eval judge | `openai/gpt-oss-120b` on Groq |
@@ -42,29 +46,53 @@ flowchart LR
 
 ## Evaluation
 
-14 hand-written test cases, including follow-ups, off-topic questions and deliberately hard ones.
+51 hand-written test cases in `eval/cases.json`, in 9 categories:
 
-| Metric | Score | What it checks |
+| Category | Cases | What it tests |
 |---|---|---|
-| Routing | 13 / 14 | Did the bot correctly choose between answering and declining? |
-| Retrieval | 10 / 11 | Was the expected docs page among the retrieved chunks? |
-| Correctness | 8 / 11 | Does the answer contain the facts in the reference answer? |
-| Faithfulness | 10 / 11 | Is every claim supported by the retrieved text? |
+| fact | 11 | One fact from one page |
+| how-to | 10 | Steps or code |
+| follow-up | 7 | Needs the chat history (two are three turns deep) |
+| compare | 6 | Two ideas side by side |
+| off-topic | 6 | Should be declined, including a prompt injection |
+| abstain | 4 | On-topic but not in the docs: should say it couldn't find it |
+| list | 3 | Needs several pages |
+| keyword | 3 | Exact error names |
+| typo | 1 | Misspelled, informal question |
 
-Routing and retrieval are plain code checks. Correctness and faithfulness are graded by a model from a different provider, returning a structured verdict with a reason. Model output varies, so scores can move by a case between runs.
+Each case can list the pages and the exact chunk IDs that hold its answer, so retrieval is scored per page and per chunk.
+
+| Metric | What it checks | How |
+|---|---|---|
+| Routing | Answered or declined correctly | Code |
+| Retrieval | At least one expected page retrieved | Code |
+| All pages | Every expected page retrieved (list questions) | Code |
+| Chunk recall | Share of expected chunks retrieved | Code |
+| Correctness | Answer has the reference's key facts | LLM judge |
+| Faithfulness | Every claim backed by the retrieved text | LLM judge |
+| Abstain | Says "couldn't find" when the docs don't cover it | Code |
+| End to end | One verdict per case: routed right, and correct and faithful (or correctly abstained) | Code |
+
+A question that is wrongly declined counts once, in end to end, instead of failing all four downstream metrics. Results keep the rewritten query, the retrieved chunk IDs and the latency of every case, so a failure can be traced. `--runs 3` repeats the suite and reports each metric's mean and range, since model output varies between runs.
+
+### Results
+
+| Run | Cases | Routing | Retrieval | Correctness | Faithfulness | End to end |
+|---|---|---|---|---|---|---|
+| Dec 11, 2026: dense search, latest-message router | 14 | 13/14 | 10/11 | 8/11 | 10/11 | not measured |
+| After hybrid search, history-aware routing, list k | 51 | run `python -m eval.run_eval` to fill in | | | | |
 
 ### What the evals changed
 
 - **A routing bug.** A question that didn't mention "LangGraph" was refused as off-topic. Loosening the classifier prompt took routing from 11/12 to 12/12 on the test set at the time, with the off-topic cases still declined.
-- **A blind spot in the retrieval metric.** One case retrieved the right *page* but the bot still couldn't answer. The page-level retrieval score passed; the correctness judge caught it.
+- **A blind spot in the retrieval metric.** One case retrieved the right *page* but the bot still couldn't answer. The page-level retrieval score passed; the correctness judge caught it, which led to chunk-level recall.
+- **Three misses, three fixes** (to be confirmed by the 51-case run):
 
-### Known limitations
-
-| Case | What happens | Likely fix |
+| Case | What happened | Change |
 |---|---|---|
-| "Can you show me an example?" as a follow-up | Sometimes declined, because the classifier sees only the latest message | Give the classifier the chat history |
-| "List all the error codes" | Incomplete list, because each error has its own page and only 6 chunks are retrieved | Retrieve more for list-style questions |
-| "Does it work async?" | Misses the async checkpointer section of a long page | Better chunk ranking, e.g. a reranker or hybrid search |
+| "Can you show me an example?" as a follow-up | Declined, because the classifier saw only the latest message | The classifier now reads the recent history |
+| "Does it work async?" | Answered about the `durability="async"` setting instead of async checkpointers, likely because those examples are mostly code | BM25 matches `async` inside names like `AsyncPostgresSaver`, fused with embedding search |
+| "List all the error codes" | One of six error pages pushed out of the top 6 | List questions retrieve 12 chunks |
 
 On the free API tiers, several simultaneous users will hit rate limits, and saved conversations reset when the server restarts.
 
@@ -89,6 +117,9 @@ Open http://127.0.0.1:8000. The search index is included in the repo, so there i
 | Endpoint | Purpose |
 |---|---|
 | `POST /chat` | `{"message": "...", "conversation_id": "..."}` → `{"conversation_id", "answer", "sources"}`. Omit the ID to start a new conversation. |
+| `POST /evaluate` | `{"conversation_id"}` → the latest answer graded for faithfulness and relevance |
+| `POST /reference` | `{"conversation_id"}` → a draft reference answer from the cited pages, for you to check |
+| `POST /correctness` | `{"conversation_id", "reference"}` → the latest answer graded against your reference |
 | `GET /eval` | Latest evaluation results |
 | `GET /health` | Health check |
 
@@ -100,7 +131,24 @@ Add `GROQ_API_KEY=your-key` to `.env`, then:
 python -m eval.run_eval
 ```
 
-This takes about five minutes (it pauses between cases to respect rate limits) and updates `eval/results.json`.
+It pauses 15 seconds between cases for the free-tier rate limits, so 51 cases take about 15 to 20 minutes, and it updates `eval/results.json`. Useful options:
+
+```bash
+python -m eval.run_eval --only new-03 old-13   # just these cases
+python -m eval.run_eval --runs 3               # mean and range across three runs
+python -m eval.run_eval --resume               # continue a run that stopped
+```
+
+Progress is saved to `eval/results.partial.json` after every case. If a run stops, for example when Groq's free tier hits its 100 judge requests a day (about 2 per case), the finished cases are kept and `--resume` picks up from the next one.
+
+### Run the tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+The tests need no API keys: the end-to-end test swaps in a stand-in model and keyword search. GitHub Actions runs them on every push.
 
 ### Rebuild the index
 
@@ -117,6 +165,10 @@ app/
   ingest.py       embed the chunks and store them
   embeddings.py   text -> vectors
   vectorstore.py  all Chroma reads and writes
+  bm25.py         keyword search over the chunk file
+  ranking.py      reciprocal rank fusion and list-question detection
+  retrieval.py    hybrid search: dense + BM25, fused
+  history.py      chat history as readable "role: text" lines
   state.py        shared graph state
   nodes.py        classify, rewrite, retrieve, generate, direct reply
   graph.py        wires the nodes together and adds memory
@@ -126,7 +178,10 @@ app/
 eval/
   cases.json      test cases
   run_eval.py     runs and scores them
-  judge.py        LLM judge
+  metrics.py      the scoring rules (pure functions)
+  judge.py        LLM judges
+  reference.py    drafts a reference answer for the Evaluate button
+tests/            unit tests and an offline end-to-end test
 static/index.html chat page and results table
 ```
 
@@ -137,3 +192,6 @@ static/index.html chat page and results table
 - **Skip the rewrite step on the first message**, since there is no history to resolve. It saves a model call.
 - **When the classifier is unsure, answer.** Wrongly refusing a real question is worse than running one extra search.
 - **A separate judge model**, so the chat model isn't grading its own answers.
+- **Fuse rankings, not scores.** Cosine distance and BM25 scores aren't on the same scale, so reciprocal rank fusion combines only the ranks.
+- **BM25 written by hand** over the committed chunk file: about 80 lines, no extra package, and it splits code names so `async` matches `AsyncPostgresSaver`.
+- **A human checks the reference** before the live correctness score counts, because a model-written reference can be wrong just like the answer.
