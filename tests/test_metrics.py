@@ -83,31 +83,17 @@ def test_failed_checks_names_what_broke():
     assert metrics.failed_checks(declined) == ["routing", "correctness"]
 
 
-def test_plain_summary_is_found_with_or_without_bold():
-    answer = "**In short:** State is the shared data. Every node reads it.\n\n**From the docs:** `State` is a TypedDict."
-    assert metrics.plain_summary(answer) == "State is the shared data. Every node reads it."
-    assert metrics.plain_summary("In short: Short.\nFrom the docs: Long.") == "Short."
-    assert metrics.plain_summary("State is a TypedDict.") is None
+
+def test_needs_clarity_only_for_answered_docs_questions():
+    assert metrics.needs_clarity(_row(route="docs"))
+    assert not metrics.needs_clarity(_row(route="other"))
+    assert not metrics.needs_clarity(_row(route="docs", should_abstain=True))
+    assert not metrics.needs_clarity({"should_route_to": "other", "route": "other"})
 
 
-def test_plain_language_passes_a_short_code_free_summary():
-    good = "**In short:** State is the shared data every step of your graph reads and updates.\n\n**From the docs:** ..."
-    assert metrics.score_plain_language(good)["passed"]
-
-
-def test_plain_language_fails_missing_code_or_long_summaries():
-    assert not metrics.score_plain_language("State is a TypedDict.")["passed"]
-    assert not metrics.score_plain_language("**In short:** Use `StateGraph(State)`.")["passed"]
-    long_sentence = "**In short:** " + " ".join(["word"] * 25) + "."
-    assert not metrics.score_plain_language(long_sentence)["passed"]
-    too_long = "**In short:** " + " ".join(["Short sentence here."] * 25)
-    assert not metrics.score_plain_language(too_long)["passed"]
-
-
-def test_plain_ok_counts_only_answerable_cases():
-    rows = [
-        _row(routing_pass=True, plain_language=True, end_to_end=True, latency_s=1.0),
-        _row(routing_pass=True, plain_language=False, end_to_end=False, latency_s=1.0),
-        {"routing_pass": True, "should_route_to": "other", "end_to_end": True, "latency_s": 1.0},
-    ]
-    assert metrics.summarize(rows)["plain_ok"] == 1
+def test_clarity_ok_is_none_until_scored():
+    rows = [_row(end_to_end=True, latency_s=1.0), _row(end_to_end=True, latency_s=1.0)]
+    assert metrics.summarize(rows)["clarity_ok"] is None
+    rows[0]["clarity"] = True
+    rows[1]["clarity"] = False
+    assert metrics.summarize(rows)["clarity_ok"] == 1

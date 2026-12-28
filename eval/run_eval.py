@@ -26,7 +26,7 @@ from eval.judge import judge_correctness, judge_faithfulness
 
 HEADLINE = [
     "routing_ok", "retrieval_ok", "correct_ok", "faithful_ok", "all_pages_ok",
-    "plain_ok", "abstain_ok", "end_to_end_ok", "chunk_recall_mean", "latency_median_s",
+    "abstain_ok", "end_to_end_ok", "chunk_recall_mean", "latency_median_s",
 ]
 
 graph = None  # built on first use
@@ -90,8 +90,8 @@ def score_case(case: dict, result: dict) -> dict:
         "correctness_reason": None,
         "faithfulness": None,
         "faithfulness_reason": None,
-        "plain_language": None,
-        "plain_language_reason": None,
+        "clarity": None,  # filled in by eval/score_clarity.py
+        "clarity_reason": None,
     }
 
     if case["should_route_to"] != "docs":
@@ -100,7 +100,7 @@ def score_case(case: dict, result: dict) -> dict:
 
     if result["route"] != "docs":
         # Declined a docs question: everything after routing never ran. Counted once, in end_to_end.
-        for key in ("retrieval_pass", "all_pages_pass", "correctness", "faithfulness", "plain_language"):
+        for key in ("retrieval_pass", "all_pages_pass", "correctness", "faithfulness"):
             row[key] = metrics.NOT_REACHED
         if case.get("should_abstain"):
             row["abstain_pass"] = metrics.NOT_REACHED
@@ -118,8 +118,6 @@ def score_case(case: dict, result: dict) -> dict:
         row["chunk_recall"] = metrics.chunk_recall(case, result["retrieved_ids"])
         judge_c = judge_correctness(case["question"], case["reference_answer"], result["answer"])
         row["correctness"], row["correctness_reason"] = judge_c["passed"], judge_c["reason"]
-        plain = metrics.score_plain_language(result["answer"])
-        row["plain_language"], row["plain_language_reason"] = plain["passed"], plain["reason"]
 
     row["end_to_end"] = metrics.end_to_end(row)
     return row
@@ -166,7 +164,6 @@ def print_summary(s: dict) -> None:
     print(f"Chunk recall: {s['chunk_recall_mean']}")
     print(f"Correctness:  {s['correct_ok']}/{s['retrieval_total']}")
     print(f"Faithfulness: {s['faithful_ok']}/{s['retrieval_total']}")
-    print(f"Plain:        {s['plain_ok']}/{s['retrieval_total']}  (short beginner summary first)")
     print(f"Abstains:     {s['abstain_ok']}/{s['abstain_total']}")
     print(f"End to end:   {s['end_to_end_ok']}/{s['end_to_end_total']}")
     print(f"Latency:      median {s['latency_median_s']}s, slowest {s['latency_max_s']}s")
