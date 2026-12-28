@@ -54,6 +54,45 @@ def is_not_found_answer(answer: str, not_found_message: str) -> bool:
     return norm(not_found_message) in norm(answer) or norm(answer).startswith("i couldn't find")
 
 
+PLAIN_MAX_WORDS = 60  # the plain-language summary should be short
+PLAIN_MAX_WORDS_PER_SENTENCE = 20  # long sentences are the first thing that loses a beginner
+
+
+def plain_summary(answer: str) -> str | None:
+    """The text after "In short:", up to "From the docs:" or the first blank line. None if missing."""
+    text = answer.replace("*", "")
+    start = text.lower().find("in short:")
+    if start == -1:
+        return None
+    summary = text[start + len("in short:"):]
+    end = summary.lower().find("from the docs:")
+    if end != -1:
+        summary = summary[:end]
+    summary = summary.strip().split("\n\n", 1)[0].strip()
+    return summary or None
+
+
+def score_plain_language(answer: str) -> dict:
+    """Code check: the answer opens with a short, code-free summary in short sentences.
+
+    Returns {"passed": bool, "reason": str}. It measures form, not truth: faithfulness and
+    correctness still judge the facts.
+    """
+    summary = plain_summary(answer)
+    if summary is None:
+        return {"passed": False, "reason": "no 'In short:' summary"}
+    if "`" in summary:
+        return {"passed": False, "reason": "summary contains code"}
+    words = len(summary.split())
+    sentences = [s for s in summary.replace("!", ".").replace("?", ".").split(".") if s.strip()]
+    per_sentence = words / max(len(sentences), 1)
+    if words > PLAIN_MAX_WORDS:
+        return {"passed": False, "reason": f"summary is {words} words (max {PLAIN_MAX_WORDS})"}
+    if per_sentence > PLAIN_MAX_WORDS_PER_SENTENCE:
+        return {"passed": False, "reason": f"{per_sentence:.0f} words per sentence (max {PLAIN_MAX_WORDS_PER_SENTENCE})"}
+    return {"passed": True, "reason": f"{words} words, {per_sentence:.0f} per sentence"}
+
+
 def end_to_end(row: dict) -> bool:
     """One overall verdict per case, so a single miss is counted once.
 
@@ -85,6 +124,7 @@ def summarize(rows: list[dict]) -> dict:
         "correct_ok": sum(1 for r in answerable if r.get("correctness") is True),
         "faithful_ok": sum(1 for r in answerable if r.get("faithfulness") is True),
         "all_pages_ok": sum(1 for r in answerable if r.get("all_pages_pass") is True),
+        "plain_ok": sum(1 for r in answerable if r.get("plain_language") is True),
         "abstain_ok": sum(1 for r in abstain if r.get("abstain_pass") is True),
         "abstain_total": len(abstain),
         "end_to_end_ok": sum(1 for r in rows if r.get("end_to_end")),
@@ -120,6 +160,7 @@ CHECK_NAMES = {
     "abstain_pass": "abstain",
     "correctness": "correctness",
     "faithfulness": "faithfulness",
+    "plain_language": "plain language",
 }
 
 
