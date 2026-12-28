@@ -235,7 +235,9 @@
                 "Retrieval " + d.retrieval_ok + "/" + d.retrieval_total,
                 "Correctness " + d.correct_ok + "/" + d.retrieval_total,
                 "Faithfulness " + d.faithful_ok + "/" + d.retrieval_total,
-            ].concat(d.end_to_end_total ? [
+            ].concat(d.plain_ok !== undefined ? [
+                "Plain-language summary " + d.plain_ok + "/" + d.retrieval_total,
+            ] : []).concat(d.end_to_end_total ? [
                 "Says 'not found' when it should " + d.abstain_ok + "/" + d.abstain_total,
                 "End to end " + d.end_to_end_ok + "/" + d.end_to_end_total,
             ] : [])) {
