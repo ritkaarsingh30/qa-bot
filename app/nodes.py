@@ -69,6 +69,13 @@ def generate(state: State) -> dict:
     ans = llm.get_llm().invoke(
         "Answer the question using only the docs below. If the answer is not there, reply with "
         f'exactly: "{config.NOT_FOUND_MESSAGE}"\n\n'
+        "The reader may be new to LangGraph, so answer in two parts:\n"
+        f"1. Start with {config.SUMMARY_LABEL} and one to three short sentences in everyday words "
+        "that a beginner can follow: what it is or does, and why it matters. "
+        "Explain any technical term you use, and put no code here.\n"
+        f"2. Then {config.DETAILS_LABEL} on a new line, with the fuller answer and any code from the docs.\n"
+        "Both parts must only say what the docs say. Make the wording simpler, but do not add "
+        "comparisons, examples or facts that are not in the docs.\n\n"
         f"Question: {state['rewritten_query']}\n\n"
         f"Earlier conversation, for context only (oldest first):\n{history}\n\n"
         f"Docs:\n{context}"

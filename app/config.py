@@ -33,3 +33,5 @@ LLM_MODEL = "gemini-3.5-flash-lite"
 JUDGE_MODEL = "openai/gpt-oss-120b"  # served by Groq
 HISTORY_MESSAGES = 6  # recent messages shown to the classifier, rewriter and generator
 NOT_FOUND_MESSAGE = "I couldn't find that in the docs I searched. Try rephrasing your question."
+SUMMARY_LABEL = "**In short:**"  # every answer opens with a plain-language summary
+DETAILS_LABEL = "**From the docs:**"  # followed by the fuller detail
