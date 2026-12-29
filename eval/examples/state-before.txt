@@ -1,0 +1,5 @@
+Based on the provided documentation, state is the shared schema, data, or memory that nodes read and write (or update) in a graph. It acts as the notebook your agent uses to keep track of everything it learns and decides as it works through a process. 
+
+In LangGraph, state has two parts:
+1. A **schema** that declares the channels in the graph (which can be a `TypedDict`, Pydantic model, or dataclass).
+2. Optional **reducers** that control how updates merge into each channel.

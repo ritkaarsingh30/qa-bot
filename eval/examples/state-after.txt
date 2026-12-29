@@ -1,0 +1,5 @@
+State is the shared data, or shared memory, that units of work in your graph called nodes read and update. You can think of it as the notebook your agent uses to keep track of everything it learns and decides as it works through the process.
+
+State can be a `TypedDict`, a `Pydantic` model, or a `dataclass`. By default, a graph uses the same schema for input and output, and the state determines that schema. State consists of two parts:
+- A schema that declares the named slots in the state schema, known as channels.
+- Optional reducers—functions that control how each update merges into the current value—that control how updates merge into each channel.
