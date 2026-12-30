@@ -90,8 +90,8 @@
       "faithfulness_reason": "All claims in the answer are directly supported by the provided documentation.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "The answer does not explain terms like \"checkpointer\" and \"store\" in plain language and lacks a sentence describing what the code demonstrates."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-02",
@@ -132,8 +132,8 @@
       "faithfulness_reason": "The answer only states the information is not in the docs and makes no factual claim, so it passes.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": false,
-      "clarity_reason": "The response does not answer the question and provides no explanation, violating the grading criteria."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-03",
@@ -198,8 +198,8 @@
       "faithfulness_reason": "The answer only states the information is not in the docs and makes no factual claim, so it passes.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": false,
-      "clarity_reason": "It does not answer the question."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-05",
@@ -239,8 +239,8 @@
       "faithfulness_reason": "All claims in the answer are directly supported by the provided documentation.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "The answer does not explain LangGraph-specific terms such as state, node, edge, reducer, checkpointer, or thread."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-06",
@@ -280,8 +280,8 @@
       "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": false,
-      "clarity_reason": "Fails because it does not explain LangGraph-specific terms like stream, graph, and message."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-07",
@@ -321,8 +321,8 @@
       "faithfulness_reason": "All listed features and descriptions match the documentation",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "The answer mentions LangGraph terms like state, node, and thread without plain explanations."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-08",
@@ -362,8 +362,8 @@
       "faithfulness_reason": "All statements about setting LANGSMITH_TRACING and LANGSMITH_API_KEY (and optional LANGSMITH_AGENT_ID and LANGSMITH_AGENT_ENVIRONMENT) are supported by the provided documentation.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": false,
-      "clarity_reason": "The answer includes code without a sentence explaining what the code shows."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-09",
@@ -428,8 +428,8 @@
       "faithfulness_reason": "All claims in the answer are directly supported by the provided documentation.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "The answer mentions LangGraph-specific terms (e.g., actors, channels, StateGraph, @entrypoint) without plain explanations, violating the clarity requirement."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-11",
@@ -470,8 +470,8 @@
       "faithfulness_reason": "The answer only states that the information is not in the docs and makes no factual claim, so it passes.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": false,
-      "clarity_reason": "The response does not answer the question and provides no explanation or code example."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-12",
@@ -538,8 +538,8 @@
       "faithfulness_reason": "The answer's example of compiling a graph with InMemorySaver and invoking it matches the documented usage.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "The answer lacks plain explanations for LangGraph-specific terms such as checkpointer, StateGraph, and thread, violating the clarity requirements."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "old-14",
@@ -594,8 +594,8 @@
       "faithfulness_reason": "All listed error codes are present in the provided documentation.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": true,
-      "clarity_reason": "Answer lists the error codes directly and contains no unexplained LangGraph jargon."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-01",
@@ -633,8 +633,8 @@
       "faithfulness_reason": "All statements about interrupt() pausing execution, accepting JSON-serializable payloads, saving state, waiting indefinitely, and resuming via Command with the response returned are directly supported by the documentation.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "The answer does not explain LangGraph-specific terms like graph node, checkpointer, and Command in plain words."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-02",
@@ -672,8 +672,8 @@
       "faithfulness_reason": "The answer only states the information is not in the docs, which is allowed per the exception.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": false,
-      "clarity_reason": "The response does not answer the question and provides no explanation."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-03",
@@ -713,8 +713,8 @@
       "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "Fails because it uses LangGraph-specific terms such as thread, node, Command, and interrupt without plain explanations."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-04",
@@ -753,8 +753,8 @@
       "faithfulness_reason": "The answer correctly reflects the docs that only specific exception types may be used around interrupt() and bare try/except blocks are disallowed.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "The answer does not explain the LangGraph-specific term interrupt() in plain words."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-05",
@@ -792,8 +792,8 @@
       "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": false,
-      "clarity_reason": "It does not explain LangGraph-specific terms like node, edge, and interrupt in plain words."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-06",
@@ -833,8 +833,8 @@
       "faithfulness_reason": "All statements are directly supported by the documentation.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "It mentions LangGraph-specific terms like node and retry_policy without explaining them in plain language."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-07",
@@ -874,8 +874,8 @@
       "faithfulness_reason": "All statements in the answer are directly supported by the provided documentation.",
       "end_to_end": false,
       "end_to_end_passes": "0/1",
-      "clarity": false,
-      "clarity_reason": "It uses LangGraph-specific terms (node, async node, add_node, TimeoutPolicy) without plain explanations for a newcomer."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-08",
@@ -923,8 +923,8 @@
       "faithfulness_reason": "All claims in the answer are directly supported by the provided documentation",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": false,
-      "clarity_reason": "It mentions LangGraph-specific terms like node, state, and Command without explaining them."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-09",
@@ -964,8 +964,8 @@
       "faithfulness_reason": "All claims match the documentation about default recursion limits for the specified versions.",
       "end_to_end": true,
       "end_to_end_passes": "1/1",
-      "clarity": true,
-      "clarity_reason": "Answer is concise, gives the default recursion limit up front and contains no unexplained LangGraph jargon."
+      "clarity": null,
+      "clarity_reason": null
     },
     {
       "id": "new-10",
@@ -2038,5 +2038,5 @@
       "end_to_end_passes": "1/1"
     }
   ],
-  "clarity_ok": 2
+  "clarity_ok": null
 }

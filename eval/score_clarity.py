@@ -2,7 +2,9 @@
 
 The clarity judge asks: would a Python developer who is new to LangGraph follow this answer?
 It runs on a saved results file, so the same judge can grade the baseline answers and the
-new ones, and it doesn't add to the daily judge calls of a full eval run.
+new ones, and it doesn't add to the daily judge calls of a full eval run. The judge also sees
+the docs each answer was built from (looked up by chunk id in data/chunks.jsonl), so it only
+asks for a term to be explained when those docs say what the term is.
 
 Usage (from the project root):
     python -m eval.score_clarity eval/baseline/2026-12-27/results.json --out eval/baseline/2026-12-27/clarity.json
@@ -16,6 +18,7 @@ import argparse
 import json
 import time
 
+from app.bm25 import load_chunks
 from eval import metrics
 from eval.judge import judge_clarity
 
@@ -37,11 +40,12 @@ def main() -> None:
         except FileNotFoundError:
             pass
 
+    documents_by_id = {c["id"]: c["document"] for c in load_chunks()}
     todo = [r for r in data["cases"] if metrics.needs_clarity(r) and r.get("clarity") is None]
     print(f"{len(todo)} answers to score")
     for i, row in enumerate(todo, start=1):
         try:
-            verdict = judge_clarity(row["question"], row["answer"])
+            verdict = judge_clarity(row["question"], row["answer"], metrics.chunks_for(row, documents_by_id))
         except Exception as err:  # noqa: BLE001 - usually a rate limit; finished rows are saved
             print(f"Stopped at {row['id']}: {err}. Run the same command again to continue.")
             raise SystemExit(1)

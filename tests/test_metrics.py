@@ -97,3 +97,10 @@ def test_clarity_ok_is_none_until_scored():
     rows[0]["clarity"] = True
     rows[1]["clarity"] = False
     assert metrics.summarize(rows)["clarity_ok"] == 1
+
+
+def test_chunks_for_looks_up_text_in_retrieval_order_and_skips_unknown_ids():
+    docs = {"a#x": "text a", "b#y": "text b"}
+    row = {"retrieved_ids": ["b#y", "gone#z", "a#x"]}
+    assert metrics.chunks_for(row, docs) == ["text b", "text a"]
+    assert metrics.chunks_for({}, docs) == []

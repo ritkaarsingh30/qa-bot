@@ -54,6 +54,11 @@ def is_not_found_answer(answer: str, not_found_message: str) -> bool:
     return norm(not_found_message) in norm(answer) or norm(answer).startswith("i couldn't find")
 
 
+def chunks_for(row: dict, documents_by_id: dict[str, str]) -> list[str]:
+    """The text of the chunks a saved row retrieved, in order; ids no longer in the index are skipped."""
+    return [documents_by_id[i] for i in row.get("retrieved_ids", []) if i in documents_by_id]
+
+
 def needs_clarity(row: dict) -> bool:
     """The clarity judge applies to answerable questions that reached the answer step."""
     return (
