@@ -1,0 +1,1 @@
+State is the shared schema that nodes read and write, and it is the shared memory accessible to all nodes in your agent. State can be a `TypedDict`, `Pydantic` model, or dataclass.
