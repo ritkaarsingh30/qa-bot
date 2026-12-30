@@ -1,0 +1,1 @@
+State is the shared schema that nodes read and write. It is the shared data that nodes read and update, and can be a `TypedDict`, `Pydantic` model, or dataclass.
